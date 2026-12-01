@@ -48,7 +48,7 @@ marker; in production they are hidden.
 
 | Variable | Effect |
 | --- | --- |
-| `NEXT_PUBLIC_CALLS_PER_WEEK` | **Required.** The script's `[N]`. A production build stops with an error while it is unset, so `[N]` can never go live. |
+| `NEXT_PUBLIC_CALLS_PER_WEEK` | The script's `[N]`. Until it is set, the page says "Only a few calls a week" and "a limited number of these calls" (temporary, agreed 1 Dec 2026; `WITHOUT_N` in `lib/book/script.js`) and the build warns. |
 | (build log) | A production build also prints a `/sip launch check` warning for each of the Calendly link, Pixel ID, Google reviews link and Calendly token that is unset. |
 | `NEXT_PUBLIC_CALENDLY_URL` | The free 30-minute call event. Unset: Book buttons open WhatsApp. |
 | `CALENDLY_API_TOKEN` | Recommended: fills name, email, WhatsApp, CA level, attempts and time on each saved booking, and refuses fake ones. |
@@ -142,7 +142,7 @@ With `BOOK_ADMIN_TOKEN` set (send it as `Authorization: Bearer …`):
 
 ```
 npm run lint
-NEXT_PUBLIC_CALLS_PER_WEEK=<n> npm run build   # stops if the number is unset
+NEXT_PUBLIC_CALLS_PER_WEEK=<n> npm run build   # warns if the number is unset
 npx next start -p 3300
 BASE_URL=http://localhost:3300 npm run check:sip-copy   # copy against the script
 BASE_URL=http://localhost:3300 npm run test:book        # API cases (old form endpoints)

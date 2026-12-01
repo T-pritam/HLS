@@ -23,18 +23,16 @@ const nextConfig = {
 };
 
 /**
- * Launch guard. The script's "[N] calls a week" must never go live as "[N]",
- * so a production build stops here until NEXT_PUBLIC_CALLS_PER_WEEK is set.
- * On the VPS a failed build leaves the live site untouched.
+ * The script's "[N] calls a week" never goes live as "[N]": while
+ * NEXT_PUBLIC_CALLS_PER_WEEK is unset the page uses temporary wording
+ * (lib/book/script.js, WITHOUT_N), and the build says so.
  */
 function checkLaunchValues() {
   nextEnv.loadEnvConfig(process.cwd());
   const n = Number(process.env.NEXT_PUBLIC_CALLS_PER_WEEK);
-  if (!Number.isInteger(n) || n <= 0) {
-    throw new Error(
-      '\n\n/sip launch guard: NEXT_PUBLIC_CALLS_PER_WEEK is not set (the script\'s [N] calls a week).\n' +
-        'Set it to the number Himakanth confirmed, e.g. NEXT_PUBLIC_CALLS_PER_WEEK=20, in .env.local\n' +
-        '(on the VPS: /var/www/env/hls-prod.env), then build again.\n',
+  if (!process.env.SIP_LAUNCH_WARNED && (!Number.isInteger(n) || n <= 0)) {
+    console.warn(
+      '  ⚠ /sip launch check: NEXT_PUBLIC_CALLS_PER_WEEK is not set: the page says "a few" / "a limited number of" calls a week instead of the number.',
     );
   }
 }

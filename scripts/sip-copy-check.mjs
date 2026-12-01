@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 const BASE = process.env.BASE_URL ?? 'http://localhost:3311';
 const N = process.env.NEXT_PUBLIC_CALLS_PER_WEEK?.trim() || '[N]';
+const HAS_N = N !== '[N]';
 
 // Handoff section 2 (hero, sticky label, WhatsApp message) and the layout
 // labels the handoff spells out in section 4, plus the footer it specifies.
@@ -27,7 +28,7 @@ const ALLOWED = new Set([
   'Free 30-minute one-to-one mentorship call with a CA mentor',
   '₹10,000',
   'Free this admission season',
-  `Only ${N} calls a week. Rather talk first?`,
+  HAS_N ? `Only ${N} calls a week. Rather talk first?` : 'Only a few calls a week. Rather talk first?',
   '70759 85970',
   'Book your free 30-minute mentorship call',
   'Book free 30-min call',
@@ -84,6 +85,8 @@ const script = norm(
     .split('\n')
     .filter((l) => !l.startsWith('#'))
     .join(' ')
+    // Without N the page uses the temporary wording from lib/book/script.js.
+    .replaceAll('only take [N] of these calls', HAS_N ? `only take ${N} of these calls` : 'only take a limited number of these calls')
     .replaceAll('[N]', N),
 );
 
@@ -140,7 +143,7 @@ for (const bad of ['Group 1', 'Group I', 'omplimentary', 'FAQ', 'Blueprint', 'bl
     console.log(`FAIL  "${bad}" is on the page`);
   }
 }
-if (N === '[N]') console.log('NOTE  NEXT_PUBLIC_CALLS_PER_WEEK is not set: the page shows [N] (a production build refuses to run).');
+if (!HAS_N) console.log('NOTE  NEXT_PUBLIC_CALLS_PER_WEEK is not set: checked against the temporary "a few" / "a limited number of" wording.');
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nCopy matches the script.');
 process.exit(failures ? 1 : 0);
