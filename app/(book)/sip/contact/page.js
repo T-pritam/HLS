@@ -2,6 +2,7 @@ import LegalPage from '@/components/book/LegalPage';
 import Contact, { hasContact } from '@/components/book/Contact';
 import Todo from '@/components/book/Todo';
 import { getPublicConfig } from '@/lib/book/config';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, WHATSAPP_FOOTER, WHATSAPP_URL } from '@/lib/book/script';
 
 export const metadata = { title: 'Contact', alternates: { canonical: '/sip/contact' } };
 
@@ -18,14 +19,22 @@ export default function ContactPage() {
           </p>
         )
       )}
-      {hasContact(cfg) ? (
-        <Contact cfg={cfg} className="mt-4" />
-      ) : (
-        <>
-          <p>Support contact details are to be confirmed.</p>
-          {cfg.showTodoMarkers && <Contact cfg={cfg} className="mt-4" />}
-        </>
-      )}
+      {/* The contacts the /sip page itself publishes. */}
+      <ul className="space-y-1">
+        <li>
+          WhatsApp:{' '}
+          <a className="underline" href={WHATSAPP_URL} target="_blank" rel="noopener">
+            {WHATSAPP_FOOTER}
+          </a>
+        </li>
+        <li>
+          Instagram:{' '}
+          <a className="underline" href={INSTAGRAM_URL} target="_blank" rel="noopener">
+            @{INSTAGRAM_HANDLE}
+          </a>
+        </li>
+      </ul>
+      {(hasContact(cfg) || cfg.showTodoMarkers) && <Contact cfg={cfg} className="mt-4" />}
     </LegalPage>
   );
 }

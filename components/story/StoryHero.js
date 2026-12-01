@@ -131,7 +131,7 @@ export default function StoryHero() {
           className="display text-[clamp(30px,min(7.4vw,12vh),100px)] leading-[1.02] text-hls-platinum [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]"
         />
         <p ref={sub} className="mt-[clamp(16px,3vh,28px)] font-body text-[clamp(17px,1.5vw,21px)] text-hls-platinum/75">
-          For CA Final Group 1 repeaters.
+          If you’ve failed CA before · Inter or Final
         </p>
       </div>
 

@@ -5,15 +5,15 @@ import Footer from './Footer';
 export default function LegalPage({ cfg, title, children }) {
   return (
     <>
-      <Header ctaHref="/sip#book" />
+      <Header href="/sip" />
       <main id="main" className="section">
-        <div className="wrap">
-          <p className="label text-hls-signal-dark">HIM LIFE SCHOOL · Blueprint Consultation</p>
+        <div className="sip-col">
+          <p className="label text-hls-signal-dark">HIM LIFE SCHOOL</p>
           <h1 className="mt-4 text-[clamp(38px,calc(24.641px+3.562vw),52px)] leading-tight">{title}</h1>
           <div className="prose-legal mt-8">{children}</div>
           <p className="mt-12">
             <a href="/sip" className="inline-flex min-h-11 items-center">
-              Back to the Blueprint Consultation
+              Back
             </a>
           </p>
         </div>

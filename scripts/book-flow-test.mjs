@@ -158,6 +158,31 @@ async function main() {
   const after3 = await getLead(l.leadId);
   check('reschedule keeps the staff status', after3?.status === 'Attended' && after3.calendly?.eventUri === resched.eventUri);
 
+  // /sip v2: a booking from the Calendly popup, no details form.
+  const pop = calendlyUris();
+  const popBody = {
+    ...pop,
+    location: 's3',
+    source: { src: null, utmSource: 'qa', utmMedium: null, utmCampaign: 'flow-test', utmContent: null, utmTerm: 'popup', referrer: null },
+  };
+  const p1 = await call('/api/book/booked', { ip: '10.3.0.1', body: popBody });
+  check('popup booking saved (nulls in the campaign values are fine)', p1.status === 200 && p1.data?.created === true, `HTTP ${p1.status}`);
+  const p2 = await call('/api/book/booked', { ip: '10.3.0.1', body: { ...popBody, location: 'hero' } });
+  check('same popup booking twice saves one lead', p2.status === 200 && p2.data?.created === false);
+  const popLead = (await admin('/api/book/admin/leads', { method: 'GET' })).data?.leads?.find(
+    (x) => x.calendly?.inviteeUri === pop.inviteeUri,
+  );
+  check(
+    'popup lead is Booked, with the button and the UTMs',
+    popLead?.status === 'Booked' && popLead.variant === 'sip/s3' && popLead.source?.utmTerm === 'popup',
+  );
+  const pBad = await call('/api/book/booked', { ip: '10.3.0.2', body: { eventUri: 'https://evil.example/x', inviteeUri: 'https://evil.example/x/y' } });
+  check('popup booking: non-Calendly address refused', pBad.status === 422);
+  const pMixed = await call('/api/book/booked', { ip: '10.3.0.3', body: { eventUri: pop.eventUri, inviteeUri: calendlyUris().inviteeUri } });
+  check('popup booking: invitee from another event refused', pMixed.status === 422);
+  const pCross = await call('/api/book/booked', { ip: '10.3.0.4', body: popBody, headers: { Origin: 'https://evil.example' } });
+  check('popup booking: cross-site post refused', pCross.status === 403);
+
   // Admin needs the token.
   const noAdmin = await call('/api/book/admin/leads', { method: 'GET' });
   check('admin list hidden without token', noAdmin.status === 404);

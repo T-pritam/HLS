@@ -32,7 +32,7 @@ export default async function Image() {
         </div>
         <div style={{ display: 'flex', fontSize: 24, letterSpacing: 5, color: '#8c97a0' }}>
           <span style={{ color: '#1273c2', marginRight: 18 }}>—</span>
-          HIM LIFE SCHOOL · FOR CA FINAL GROUP 1 REPEATERS
+          IF YOU’VE FAILED CA BEFORE · INTER OR FINAL
         </div>
       </div>
     ),

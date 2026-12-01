@@ -9,7 +9,8 @@
     "lint": "eslint \"app/(book)\" app/api components/book lib/book scripts eslint.config.mjs",
     "lint:all": "eslint .",
     "assets:book": "node scripts/build-book-assets.mjs",
-    "test:book": "node scripts/book-flow-test.mjs"
+    "test:book": "node scripts/book-flow-test.mjs",
+    "check:sip-copy": "node scripts/sip-copy-check.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -28,6 +28,8 @@ export async function GET(request) {
     sheetsRole: !sheetsConfigured() ? 'off' : cfg.leadStore === 'google-sheets' ? 'store (slow)' : 'background copy',
     functionRegion: process.env.VERCEL_REGION ?? 'local',
     calendlyConfigured: Boolean(getPublicConfig().calendlyUrl),
+    callsPerWeekSet: Boolean(getPublicConfig().callsPerWeek),
+    metaPixelConfigured: Boolean(getPublicConfig().metaPixelId),
     calendlyTimeLookup: Boolean(cfg.calendlyApiToken),
     testHooks: cfg.testHooks,
   };
