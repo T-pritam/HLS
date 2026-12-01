@@ -1,8 +1,8 @@
-import BookTemplate from '@/components/book/BookTemplate';
+import SipPage from '@/components/book/sip/SipPage';
+import { getPublicConfig } from '@/lib/book/config';
 
 export const metadata = { alternates: { canonical: '/sip' } };
 
-// Variant A. B and C are served from ./v/[variant] via a rewrite.
-export default function BookPage() {
-  return <BookTemplate requested="a" />;
+export default function Page() {
+  return <SipPage cfg={getPublicConfig()} />;
 }

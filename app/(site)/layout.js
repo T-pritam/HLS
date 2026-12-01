@@ -29,12 +29,12 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata = {
   title: 'At Your Own Desk · HIM LIFE SCHOOL',
-  description: "For CA Final Group 1 repeaters. You worked. You still don't know why.",
+  description: "If you've failed CA before, Inter or Final. You worked. You still don't know why.",
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: '/' },
   openGraph: {
     title: 'At Your Own Desk · HIM LIFE SCHOOL',
-    description: "For CA Final Group 1 repeaters. You worked. You still don't know why.",
+    description: "If you've failed CA before, Inter or Final. You worked. You still don't know why.",
     type: 'website',
     url: '/',
     siteName: SITE_NAME,

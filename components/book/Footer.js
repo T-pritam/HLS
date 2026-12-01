@@ -1,58 +1,55 @@
 import Logo from './Logo';
-import Contact, { hasContact } from './Contact';
-import Todo from './Todo';
+import { GlobeIcon, InstagramIcon, WhatsAppIcon } from './sip/icons';
+import WhatsAppLink from './sip/WhatsAppLink';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, WEBSITE_LABEL, WEBSITE_URL, WHATSAPP_FOOTER } from '@/lib/book/script';
 
-const LINKS = [
-  { href: '/sip/privacy', label: 'Privacy Notice' },
-  { href: '/sip/terms', label: 'Terms of Use' },
-  { href: '/sip/contact', label: 'Contact' },
-];
-
+/**
+ * Logo, Instagram, website and WhatsApp. No menu, no blog, no main-site
+ * navigation. One small Privacy link, because the page runs a Meta Pixel.
+ */
 export default function Footer({ cfg }) {
   const year = new Date().getFullYear();
   const owner = cfg.legalEntityName || 'HIM LIFE SCHOOL';
+  const link = 'inline-flex min-h-12 items-center gap-3 text-[16px] text-white no-underline hover:underline';
 
   return (
     <footer className="bg-hls-navy text-hls-platinum">
-      {/* Extra bottom space on mobile so the sticky booking bar never covers the links. */}
-      <div className="wrap pb-28 pt-12 md:pb-12">
-        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4">
-            <Logo tone="dark" className="block w-[120px] [&_img]:w-full" />
-            <div className="border-l border-white/15 pl-4">
-              <p className="text-[15px] font-semibold text-white">Blueprint Consultation</p>
-              <p className="text-[13px] text-hls-mist">
-                © {year} {owner}
-              </p>
-              {!cfg.legalEntityName && cfg.showTodoMarkers && (
-                <p className="mt-1 text-[13px]">
-                  <Todo show>legal entity name (NEXT_PUBLIC_LEGAL_ENTITY_NAME)</Todo>
-                </p>
-              )}
-            </div>
-          </div>
-          <nav aria-label="Legal">
-            <ul className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
-              {LINKS.map((l) => (
-                <li key={l.href}>
-                  <a href={l.href} className="inline-flex min-h-11 items-center text-hls-platinum no-underline hover:text-white hover:underline">
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-
-        {(hasContact(cfg) || cfg.showTodoMarkers) && (
-          <div className="mt-8 border-t border-white/10 pt-8 text-[15px]">
-            <p className="label text-hls-mist">Support</p>
-            <Contact cfg={cfg} tone="dark" className="mt-3" />
-          </div>
-        )}
-
+      {/* Extra bottom space so the sticky bar never covers the footer. */}
+      <div className="sip-col pb-28 pt-12">
+        <Logo tone="dark" className="block w-[120px] [&_img]:w-full" />
+        <ul className="mt-6 space-y-1">
+          <li>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className={link}>
+              <InstagramIcon size={24} />
+              <span>
+                <span className="sr-only">Instagram </span>@{INSTAGRAM_HANDLE}
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href={WEBSITE_URL} className={link}>
+              <GlobeIcon size={24} className="text-hls-platinum" />
+              <span>
+                <span className="sr-only">Website </span>
+                {WEBSITE_LABEL}
+              </span>
+            </a>
+          </li>
+          <li>
+            <WhatsAppLink location="footer" className={link}>
+              <WhatsAppIcon size={24} />
+              <span>
+                <span className="sr-only">WhatsApp </span>
+                {WHATSAPP_FOOTER}
+              </span>
+            </WhatsAppLink>
+          </li>
+        </ul>
         <p className="mt-8 border-t border-white/10 pt-6 text-[13px] text-hls-mist">
-          Times are booked through Calendly. You share your papers through a private link after booking.
+          © {year} {owner} ·{' '}
+          <a href="/sip/privacy" className="-my-3.5 inline-block py-3.5 text-hls-mist underline">
+            Privacy
+          </a>
         </p>
       </div>
     </footer>

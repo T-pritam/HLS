@@ -1,75 +1,57 @@
-import LegalPage, { DraftBanner, NotPublished } from '@/components/book/LegalPage';
+import LegalPage from '@/components/book/LegalPage';
 import { getPublicConfig } from '@/lib/book/config';
+import { WHATSAPP_FOOTER } from '@/lib/book/script';
 
 export const metadata = { title: 'Privacy Notice', alternates: { canonical: '/sip/privacy' } };
 
-// Placeholder wording for review. Not legal advice and not approved.
-function Draft({ cfg }) {
-  const who = cfg.legalEntityName ?? 'HIM LIFE SCHOOL';
+/**
+ * Plain-language notice for /sip as it works now: Calendly booking, WhatsApp,
+ * the Meta Pixel and the booking sheet. The client asked for it to mention the
+ * Pixel (1 Dec 2026). Keep it in step with what the page actually collects.
+ */
+export default function PrivacyPage() {
+  const cfg = getPublicConfig();
+  const who = cfg.legalEntityName || 'HIM LIFE SCHOOL';
   return (
-    <>
+    <LegalPage cfg={cfg} title="Privacy Notice">
       <p>
-        This notice explains how {who} (&ldquo;HLS&rdquo;, &ldquo;we&rdquo;) uses the details you give when you book
-        the Blueprint Consultation.
+        This explains what {who} (&ldquo;HLS&rdquo;, &ldquo;we&rdquo;) collects when you visit this page or book the
+        free mentorship call, and what we do with it.
       </p>
       <h2>What we collect</h2>
       <ul>
-        <li>Your name, mobile number (WhatsApp) and email address.</li>
-        <li>Which attempt you are preparing for, and that you are a CA Final Group 1 repeater.</li>
-        <li>Your consent choices, with the time you made them.</li>
-        <li>How you reached the page (for example, a campaign link), and the page version you saw.</li>
-        <li>The consultation time you book through Calendly.</li>
+        <li>
+          When you book: your name, email, WhatsApp number, whether you are writing CA Inter or Final, and how many
+          attempts you have written. You enter these in Calendly, our booking tool.
+        </li>
+        <li>When you message us on WhatsApp: your number and what you send us.</li>
+        <li>
+          When you visit this page: the ad or link that brought you here, and whether you tapped the booking or
+          WhatsApp buttons. We use the Meta Pixel for this, which sets cookies in your browser.
+        </li>
       </ul>
       <h2>Why we use it</h2>
       <ul>
-        <li>To book, confirm and run your consultation, and to contact you about it.</li>
-        <li>To follow up if a booking is not completed.</li>
-        <li>
-          To tell you about HLS programmes, only if you ticked the optional box, and only on the channels you
-          chose. You can withdraw this at any time.
-        </li>
+        <li>To confirm and run your call, and to contact you about it.</li>
+        <li>To see which of our ads work. Meta uses the Pixel data to measure and show our ads.</li>
       </ul>
-      <h2>Marksheets and mock papers</h2>
-      <p>
-        These are never collected on the booking page. After booking, you get a separate private link to share
-        them. They are used only to prepare your consultation and blueprint.
-      </p>
       <h2>Who sees it</h2>
       <p>
-        The HLS team members handling your booking, and the service providers we use to run it (Calendly for
-        booking times, and our email provider). We do not sell your details.
+        The HLS team that handles your call, and the services we use to run it: Calendly for bookings, Google for
+        our booking sheet and calendar, Meta for the Pixel and WhatsApp, and our hosting provider. We do not sell
+        your details.
       </p>
-      <h2>How long we keep it, and your choices</h2>
+      <h2>Marksheets</h2>
       <p>
-        Retention periods are to be confirmed. You can ask to see, correct or delete your details, or withdraw
-        marketing consent, by contacting us through the <a href="/sip/contact">contact page</a>.
+        We don&rsquo;t collect them on this page. If you share them on the call or on WhatsApp, we use them only for
+        your mentorship.
       </p>
-    </>
-  );
-}
-
-export default function PrivacyPage() {
-  const cfg = getPublicConfig();
-  return (
-    <LegalPage cfg={cfg} title="Privacy Notice">
-      {cfg.policyPublished ? (
-        <Draft cfg={cfg} />
-      ) : (
-        <>
-          <NotPublished cfg={cfg} what="privacy notice" />
-          <p>
-            In short: we use your name, mobile and email only to book and run your consultation and to contact you
-            about it. Marketing messages are sent only if you opt in, on the channels you choose. Marksheets and
-            mock papers are never collected on the booking page.
-          </p>
-          {cfg.showTodoMarkers && (
-            <div className="mt-10 border-t border-dashed border-hls-line pt-8">
-              <DraftBanner />
-              <Draft cfg={cfg} />
-            </div>
-          )}
-        </>
-      )}
+      <h2>Your choices</h2>
+      <p>
+        To see, correct or delete your details, message us on WhatsApp at{' '}
+        <span className="whitespace-nowrap">{WHATSAPP_FOOTER}</span>. You can also block or
+        clear cookies in your browser settings.
+      </p>
     </LegalPage>
   );
 }
