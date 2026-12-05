@@ -463,7 +463,7 @@ export function AttemptsTimeline() {
 /* ------------------------------------ S5 ----------------------------------- */
 
 /** Free this admission season, until classes begin. Then the slot isn't there. */
-export function SeasonTrack({ season, calls }) {
+export function SeasonTrack({ season }) {
   return (
     <div aria-hidden="true" className="sip-season" data-anim="bar">
       <div className="sip-season-line">
@@ -476,13 +476,6 @@ export function SeasonTrack({ season, calls }) {
         <span className="sip-season-b">{GRAPHICS.seasonEnd}</span>
         <span className="sip-season-c">{GRAPHICS.seasonAfter}</span>
       </div>
-      {calls ? (
-        <div className="sip-slots">
-          {Array.from({ length: Math.min(calls, 40) }, (_, i) => (
-            <span key={i} />
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }

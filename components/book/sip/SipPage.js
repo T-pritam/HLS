@@ -225,7 +225,7 @@ function S5Section({ cfg }) {
           <span className="sip-free">Free</span>
         </p>
         <p className="sip-price-text">{S5.price}</p>
-        <SeasonTrack season={HERO.offerNote} calls={cfg.callsPerWeek} />
+        <SeasonTrack season={HERO.offerNote} />
         <p className="sip-price-text">{withN(S5.capacity, cfg.callsPerWeek)}</p>
         <Cta cfg={cfg} location="s5" className="mt-7" />
       </div>

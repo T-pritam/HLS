@@ -1,17 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BookButton from './BookButton';
 import WhatsAppLink from './WhatsAppLink';
 import { WhatsAppGlyph } from './icons';
-import { STICKY_LABEL, WHATSAPP_DISPLAY } from '@/lib/book/script';
+import { HERO, STICKY_LABEL, WHATSAPP_DISPLAY } from '@/lib/book/script';
 
 /**
  * Bottom bar: appears once the hero's button has scrolled up out of view, and
- * goes away once the final call to action (S7) reaches the screen.
+ * goes away once the final call to action (S7) reaches the screen. A floating
+ * navy dock; the line along its top shows how far through the page you are.
  */
 export default function StickyBar({ calendlyUrl, heroCtaId = 'hero-cta', finalCtaId = 'final-cta' }) {
   const [show, setShow] = useState(false);
+  const dock = useRef(null);
 
   // Worked out from positions on every scroll (once per frame), so a jump
   // straight to the bottom is handled too.
@@ -26,6 +28,9 @@ export default function StickyBar({ calendlyUrl, heroCtaId = 'hero-cta', finalCt
       // The final CTA is on screen, or already scrolled past (only the footer is left).
       const reachedEnd = final.getBoundingClientRect().top < window.innerHeight;
       setShow(pastHero && !reachedEnd);
+      // Reading progress, written straight to a CSS variable (no re-render).
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      dock.current?.style.setProperty('--sip-read', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -42,23 +47,16 @@ export default function StickyBar({ calendlyUrl, heroCtaId = 'hero-cta', finalCt
 
   const tab = show ? 0 : -1;
   return (
-    <div
-      className={`sip-sticky fixed inset-x-0 bottom-0 z-40 border-t border-hls-line bg-white/95 pt-2.5 backdrop-blur transition-transform duration-200 ${
-        show ? 'translate-y-0' : 'pointer-events-none invisible translate-y-full'
-      }`}
-      aria-hidden={!show}
-      data-sticky={show ? 'shown' : 'hidden'}
-    >
-      <div className="mx-auto flex w-full max-w-[680px] items-center gap-2.5 px-[max(16px,env(safe-area-inset-left))]">
-        <BookButton calendlyUrl={calendlyUrl} location="sticky" className="btn-primary min-w-0 flex-1 !px-4" tabIndex={tab}>
+    <div className={`sip-sticky ${show ? 'is-shown' : ''}`} aria-hidden={!show} data-sticky={show ? 'shown' : 'hidden'}>
+      <div ref={dock} className="sip-dock">
+        <span className="sip-dock-progress" aria-hidden="true">
+          <span />
+        </span>
+        <p className="sip-dock-note">{HERO.offerNote}</p>
+        <BookButton calendlyUrl={calendlyUrl} location="sticky" className="btn-primary sip-dock-book" tabIndex={tab}>
           {STICKY_LABEL}
         </BookButton>
-        <WhatsAppLink
-          location="sticky"
-          label={`WhatsApp ${WHATSAPP_DISPLAY}`}
-          tabIndex={tab}
-          className="btn-whatsapp !min-h-[52px] !w-[52px] flex-none !p-0"
-        >
+        <WhatsAppLink location="sticky" label={`WhatsApp ${WHATSAPP_DISPLAY}`} tabIndex={tab} className="btn-whatsapp sip-dock-wa">
           <WhatsAppGlyph size={26} />
         </WhatsAppLink>
       </div>

@@ -147,7 +147,7 @@ function build(gsap, el) {
 
   if (kinds.has('stamp')) {
     const stamp = el.querySelector('[data-stamp]');
-    if (stamp) tl.from(stamp, { scale: 1.6, autoAlpha: 0, rotate: -24, duration: 0.45, ease: 'back.out(2)' }, '>-0.1');
+    if (stamp) tl.from(stamp, { scale: 1.3, autoAlpha: 0, rotate: -24, duration: 0.45, ease: 'back.out(2)' }, '>-0.1');
   }
 
   if (kinds.has('bar')) {
