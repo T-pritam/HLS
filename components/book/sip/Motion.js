@@ -1,0 +1,157 @@
+'use client';
+
+import { useEffect } from 'react';
+
+/**
+ * Scroll motion for /sip. Native scroll only (no Lenis, no pinning, no
+ * scroll-jacking: those misbehave in the Instagram and Facebook in-app
+ * browsers).
+ *
+ * - GSAP is fetched after the page is idle, never in the critical path.
+ * - Every infographic is server-rendered in its final state. GSAP only takes
+ *   it back to its start and builds it once, when it scrolls into view.
+ *   Anything already on screen when GSAP arrives is left alone (no flash).
+ * - Reduced motion: nothing loads, nothing moves.
+ *
+ * Markup hooks (components/book/sip/graphics.js):
+ *   data-anim="draw stagger ring stamp bar"  on the container
+ *   data-draw   SVG paths that draw on      data-item  children that rise in
+ *   data-fade   children that only fade in (they are placed with CSS transforms)
+ *   data-loop   the loop: its dot follows the scroll   data-parallax  drifts on scroll
+ *   data-ring   a progress ring             data-stamp the stamp that lands
+ *   data-count  a number that counts up     data-bar   a bar that grows
+ *   data-spin   keeps turning while on screen (CSS, class .is-running)
+ */
+export default function Motion() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    // The loop's dot turns only while it is on screen.
+    const spinners = document.querySelectorAll('[data-spin]');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.classList.toggle('is-running', e.isIntersecting);
+    });
+    spinners.forEach((el) => io.observe(el));
+
+    let cancelled = false;
+    let ctx;
+    const start = async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        document.querySelectorAll('[data-anim]').forEach((el) => {
+          if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+          build(gsap, el);
+        });
+        document.querySelectorAll('[data-loop]').forEach((el) => loop(gsap, el));
+        document.querySelectorAll('[data-parallax]').forEach((el) => {
+          gsap.to(el, {
+            yPercent: -10,
+            ease: 'none',
+            scrollTrigger: { trigger: el, start: 'top top+=80', end: 'bottom top', scrub: 0.6 },
+          });
+        });
+      });
+    };
+
+    const idle = window.requestIdleCallback ?? ((cb) => window.setTimeout(cb, 600));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(start, { timeout: 2500 });
+
+    return () => {
+      cancelled = true;
+      cancelIdle(handle);
+      io.disconnect();
+      ctx?.revert();
+    };
+  }, []);
+
+  return null;
+}
+
+/**
+ * The loop, tied to the scroll: from the moment it enters to the moment it
+ * leaves, the dot goes round twice, and the step it is passing lights up.
+ */
+function loop(gsap, el) {
+  const dot = el.querySelector('[data-loop-dot]');
+  const nodes = [...el.querySelectorAll('[data-node]')];
+  if (!dot) return;
+  gsap.to(dot, {
+    rotation: 720,
+    svgOrigin: '150 150',
+    ease: 'none',
+    scrollTrigger: {
+      trigger: el,
+      start: 'top 85%',
+      end: 'bottom 15%',
+      scrub: 0.5,
+      onUpdate: (self) => {
+        const angle = (self.progress * 720) % 360;
+        for (const n of nodes) {
+          const d = Math.abs(((angle - Number(n.dataset.node) + 540) % 360) - 180);
+          n.classList.toggle('is-lit', d < 28);
+        }
+      },
+    },
+  });
+}
+
+/** One timeline per container, played once when its top reaches 82% of the screen. */
+function build(gsap, el) {
+  const kinds = new Set(el.dataset.anim.split(/\s+/));
+  const tl = gsap.timeline({
+    defaults: { ease: 'power3.out' },
+    scrollTrigger: { trigger: el, start: 'top 82%', once: true },
+  });
+
+  if (kinds.has('stagger')) {
+    const items = el.querySelectorAll('[data-item]');
+    if (items.length) tl.from(items, { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.09 }, 0);
+    // Elements positioned with CSS transforms only fade, so their placement is untouched.
+    const fades = el.querySelectorAll('[data-fade]');
+    if (fades.length) tl.from(fades, { autoAlpha: 0, duration: 0.5, stagger: 0.12 }, 0.3);
+  }
+
+  if (kinds.has('draw')) {
+    const paths = el.querySelectorAll('[data-draw]');
+    paths.forEach((p) => {
+      const len = typeof p.getTotalLength === 'function' ? p.getTotalLength() : 0;
+      if (!len) return;
+      gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+    });
+    if (paths.length) tl.to(paths, { strokeDashoffset: 0, duration: 1.1, stagger: 0.03, ease: 'power2.inOut' }, 0.15);
+    // Leave the paths as drawn (solid), so a resize never shows a dash pattern.
+    tl.add(() => gsap.set(paths, { clearProps: 'strokeDasharray,strokeDashoffset' }));
+  }
+
+  if (kinds.has('ring')) {
+    el.querySelectorAll('[data-ring]').forEach((ring) => {
+      const full = parseFloat(getComputedStyle(ring).getPropertyValue('--ring-full')) || 0;
+      if (full) tl.from(ring, { strokeDashoffset: full, duration: 1.4, ease: 'power2.out' }, 0.1);
+    });
+    el.querySelectorAll('[data-count]').forEach((n) => {
+      const to = Number(n.dataset.count) || 0;
+      const state = { v: 0 };
+      tl.to(state, {
+        v: to,
+        duration: 1.4,
+        ease: 'power2.out',
+        onUpdate: () => {
+          n.textContent = String(Math.round(state.v));
+        },
+      }, 0.1);
+    });
+  }
+
+  if (kinds.has('stamp')) {
+    const stamp = el.querySelector('[data-stamp]');
+    if (stamp) tl.from(stamp, { scale: 1.6, autoAlpha: 0, rotate: -24, duration: 0.45, ease: 'back.out(2)' }, '>-0.1');
+  }
+
+  if (kinds.has('bar')) {
+    const bars = el.querySelectorAll('[data-bar]');
+    if (bars.length) tl.from(bars, { scaleX: 0, transformOrigin: 'left center', duration: 1.2, ease: 'power2.inOut' }, 0);
+  }
+}

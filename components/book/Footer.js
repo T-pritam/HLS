@@ -7,15 +7,15 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, WEBSITE_LABEL, WEBSITE_URL, WHATSAPP_F
  * Logo, Instagram, website and WhatsApp. No menu, no blog, no main-site
  * navigation. One small Privacy link, because the page runs a Meta Pixel.
  */
-export default function Footer({ cfg }) {
+export default function Footer({ cfg, wide = false }) {
   const year = new Date().getFullYear();
   const owner = cfg.legalEntityName || 'HIM LIFE SCHOOL';
   const link = 'inline-flex min-h-12 items-center gap-3 text-[16px] text-white no-underline hover:underline';
 
   return (
-    <footer className="bg-hls-navy text-hls-platinum">
+    <footer className={`bg-hls-navy text-hls-platinum ${wide ? 'border-t border-white/10' : ''}`}>
       {/* Extra bottom space so the sticky bar never covers the footer. */}
-      <div className="sip-col pb-28 pt-12">
+      <div className={`${wide ? 'sip-wide' : 'sip-col'} pb-28 pt-12`}>
         <Logo tone="dark" className="block w-[120px] [&_img]:w-full" />
         <ul className="mt-6 space-y-1">
           <li>
