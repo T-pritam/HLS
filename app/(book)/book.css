@@ -393,7 +393,7 @@
   @media (min-width: 1024px) {
     .sip-wide {
       --gutter: 40px;
-      max-width: 1200px;
+      max-width: calc(1040px + 2 * var(--gutter));
     }
   }
 
@@ -428,21 +428,21 @@
   @media (min-width: 1024px) {
     .sip-grid {
       --gutter: 40px;
-      max-width: 1200px;
+      max-width: calc(1040px + 2 * var(--gutter));
       display: grid;
-      grid-template-columns: minmax(0, 340px) minmax(0, 640px);
+      grid-template-columns: minmax(0, 320px) minmax(0, 640px);
       justify-content: space-between;
-      column-gap: 64px;
+      column-gap: 56px;
     }
 
     .sip-hero-grid {
       --gutter: 40px;
-      max-width: 1200px;
+      max-width: calc(1040px + 2 * var(--gutter));
       display: grid;
-      grid-template-columns: minmax(0, 600px) minmax(0, 420px);
+      grid-template-columns: minmax(0, 580px) minmax(0, 400px);
       justify-content: space-between;
       align-items: center;
-      column-gap: 64px;
+      column-gap: 56px;
     }
 
     .sip-rail {
@@ -525,8 +525,7 @@
 
   /* Keyboard focus that shows up on navy. */
   .sip-tone-night :focus-visible,
-  .sip-hero :focus-visible,
-  .sip-sticky :focus-visible {
+  .sip-hero :focus-visible {
     outline-color: #8cc4f2;
   }
 
@@ -565,8 +564,8 @@
 
   @media (min-width: 1024px) {
     .sip-hero {
-      padding-top: calc(56px + env(safe-area-inset-top) + 40px);
-      padding-bottom: 96px;
+      padding-top: calc(56px + env(safe-area-inset-top) + 32px);
+      padding-bottom: 72px;
     }
   }
 
@@ -732,9 +731,9 @@
       display: block;
       width: 100%;
       height: auto;
-      border-radius: 3px;
+      overflow: visible;
       transform: rotate(2.5deg);
-      box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.7), 0 2px 0 rgba(0, 0, 0, 0.2);
+      filter: drop-shadow(0 30px 34px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
     }
 
     .sip-lamp {
@@ -756,9 +755,25 @@
     animation: sip-draw 0.7s ease-out 0.9s forwards;
   }
 
-  .sip-pen-dot {
+  .sip-pen-dot,
+  .sip-pen-text {
     opacity: 0;
     animation: sip-fade 0.3s ease-out 1.9s forwards;
+  }
+
+  /* The examiner's words on the sheet, in red pen. */
+  .sip-pen-text {
+    fill: #c8312b;
+    font-family: var(--font-display);
+    font-size: 19px;
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: -6deg;
+  }
+
+  .sip-pen-score {
+    font-size: 27px;
+    rotate: -4deg;
   }
 
   /* --------------------------- sections --------------------------- */
@@ -771,13 +786,13 @@
 
   @media (min-width: 768px) {
     .sip-section {
-      padding-block: 88px;
+      padding-block: 72px;
     }
   }
 
   @media (min-width: 1024px) {
     .sip-section {
-      padding-block: 120px;
+      padding-block: 84px;
     }
   }
 
@@ -1821,10 +1836,10 @@
     margin-inline: auto;
     padding: 8px;
     overflow: hidden;
-    border: 1px solid rgba(228, 233, 236, 0.14);
+    border: 1px solid rgba(16, 32, 48, 0.1);
     border-radius: 14px;
-    background: rgba(16, 32, 48, 0.95);
-    box-shadow: 0 18px 40px -14px rgba(16, 32, 48, 0.6), 0 2px 6px rgba(16, 32, 48, 0.2);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 18px 44px -14px rgba(16, 32, 48, 0.45), 0 2px 6px rgba(16, 32, 48, 0.12);
     pointer-events: auto;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
@@ -1834,13 +1849,13 @@
     position: absolute;
     inset: 0 0 auto;
     height: 2px;
-    background: rgba(228, 233, 236, 0.1);
+    background: rgba(16, 32, 48, 0.06);
   }
 
   .sip-dock-progress span {
     display: block;
     height: 100%;
-    background: #5aa9ec;
+    background: var(--color-hls-signal);
     transform: scaleX(var(--sip-read, 0));
     transform-origin: left center;
   }
@@ -1855,7 +1870,7 @@
     min-height: 52px;
     padding-inline: 16px;
     border-radius: 9px;
-    box-shadow: 0 8px 22px -10px rgba(18, 115, 194, 0.9);
+    box-shadow: none;
   }
 
   .sip-dock .sip-dock-wa {
@@ -1888,7 +1903,7 @@
       padding-right: 4px;
       font-size: 15px;
       font-weight: 600;
-      color: #e4e9ec;
+      color: var(--color-hls-ink);
       white-space: nowrap;
     }
 
@@ -1902,6 +1917,45 @@
       border-radius: 9999px;
     }
   }
+}
+
+/* Section-end reminder: outlined, same label and size as the filled button. */
+.sip-cta-quiet {
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 14px 24px;
+  border: 2px solid var(--color-hls-signal);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-hls-signal-dark);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.sip-tone-night .sip-cta-quiet {
+  border-color: #5aa9ec;
+  color: #ffffff;
+}
+
+@media (hover: hover) {
+  .sip-cta-quiet:hover {
+    background: var(--color-hls-signal);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .sip-tone-night .sip-cta-quiet:hover {
+    background: #1273c2;
+    border-color: #1273c2;
+  }
+}
+
+.sip-cta-quiet:active {
+  transform: scale(0.985);
 }
 
 /* The primary button on /sip answers a touch: lifts on hover, presses in. */
@@ -1976,6 +2030,7 @@
   /* Drawn marks start drawn; nothing waits on a delay. */
   .sip-pen,
   .sip-pen-dot,
+  .sip-pen-text,
   .sip-old-price::after {
     animation: none !important;
     stroke-dashoffset: 0;

@@ -108,52 +108,134 @@ export function BreakoutGlyph({ size = 44, className = '' }) {
 
 /* ---------------------------------- hero ---------------------------------- */
 
+/** Deterministic pseudo-random numbers, so server and client draw the same sheet. */
+function seeded(seed) {
+  let x = seed;
+  return () => {
+    x = (x * 16807) % 2147483647;
+    return x / 2147483647;
+  };
+}
+
+/** A line of handwriting seen from arm's length: words of small humps and gaps. */
+function scribble(x, y, len, seed, tall = 1) {
+  const r = seeded(seed);
+  const end = x + len;
+  let cx = x;
+  let d = '';
+  while (cx < end - 10) {
+    const wordEnd = Math.min(end, cx + 14 + r() * 34);
+    d += `M${cx.toFixed(1)} ${y}`;
+    while (cx < wordEnd) {
+      const step = 3.6 + r() * 3.2;
+      const h = (r() < 0.12 ? 9 : 3.5 + r() * 3.5) * tall;
+      const down = r() < 0.08 ? 7 : 0;
+      d += ` q${(step / 2).toFixed(1)} ${(-h * 2).toFixed(1)} ${step.toFixed(1)} 0`;
+      if (down) d += ` q-1 ${down} 1.5 ${(down / 2).toFixed(1)}`;
+      cx += step;
+    }
+    cx += 6 + r() * 5;
+  }
+  return d;
+}
+
 /**
- * An answer script under the desk lamp, marked in red pen. Shapes only, no
- * words: it shows the call's job ("we go through your attempt with you, paper
- * by paper"). Desktop only; the red pen draws once on load (CSS, no JS).
+ * Hero, desktop only: a page from a CA answer booklet, marked in red pen.
+ * Roll-number boxes, a marks column, handwriting, a small ledger, the score
+ * circled, and one ledger row circled as the same mistake. The red marks draw
+ * on once after load (CSS). The two words on it are the script's own.
  */
 export function AnswerSheet() {
-  const rows = [
-    [86, 230], [86, 268], [86, 196], [86, 250], [104, 214], [104, 180],
-    [86, 262], [86, 228], [86, 150], [104, 236], [104, 202], [86, 244],
+  const ink = '#2c4466';
+  const lines = [
+    [92, 236, 11], [74, 252, 12], [74, 230, 13], [74, 176, 14],
+    [92, 244, 15], [74, 214, 16],
+  ];
+  const after = [[74, 240, 32], [74, 150, 33]];
+  // Handwritten digits in the roll-number boxes (x offset inside each box).
+  const digits = [
+    'M0 4l4-3v14', 'M-1 3c1-4 8-4 8 0 0 4-8 8-8 12h8', 'M-1 2h8l-5 6c4-1 6 2 5 5s-6 3-8 1',
+    'M5 1l-6 9h9M5 5v10', 'M7 1H1l-1 6c3-2 8-1 8 3s-5 6-8 3', 'M0 3l4-3v14',
   ];
   return (
     <div className="sip-sheet-wrap" aria-hidden="true">
       <div className="sip-lamp" />
-      <svg viewBox="0 0 400 500" className="sip-sheet" data-parallax>
-        <defs>
-          <pattern id="sip-rule" width="400" height="28" patternUnits="userSpaceOnUse">
-            <path d="M0 27.5h400" stroke="#c9d6e0" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect x="0" y="0" width="400" height="500" rx="3" fill="#f7f9fb" />
-        <rect x="0" y="64" width="400" height="436" fill="url(#sip-rule)" />
-        <path d="M64 0v500" stroke="#e4a29d" strokeWidth="1.5" />
-        {/* header block */}
-        <rect x="86" y="24" width="120" height="10" rx="5" fill="#9fb0bf" />
-        <rect x="86" y="42" width="72" height="8" rx="4" fill="#c4d0da" />
-        {/* the writing */}
-        {rows.map(([x, w], i) => (
-          <rect key={i} x={x} y={78 + i * 28} width={w} height="8" rx="4" fill={i % 4 === 3 ? '#b8c6d2' : '#a9b9c7'} />
+      <svg viewBox="-24 -20 448 572" className="sip-sheet" data-parallax>
+        {/* the page underneath */}
+        <rect x="0" y="0" width="400" height="520" rx="3" fill="#dfe6ec" transform="rotate(-4.5 200 260) translate(-6 8)" />
+        {/* the page */}
+        <rect x="0" y="0" width="400" height="520" rx="3" fill="#fbfcfd" />
+        {/* header band: roll number boxes */}
+        <rect x="0" y="0" width="400" height="66" fill="#eef2f6" />
+        <path d="M0 66h400" stroke="#c4d0da" />
+        <rect x="74" y="16" width="52" height="6" rx="3" fill="#9fb0bf" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <rect key={i} x={74 + i * 19} y="30" width="16" height="20" rx="1.5" fill="#ffffff" stroke="#b5c3cf" />
         ))}
-        {/* margin marks: ticks and a cross */}
-        <path className="sip-pen" pathLength="1" d="M30 90l6 7 12-14" />
-        <path className="sip-pen" pathLength="1" d="M30 146l6 7 12-14" style={{ animationDelay: '1.05s' }} />
-        <path className="sip-pen" pathLength="1" d="M30 230l14 14M44 230l-14 14" style={{ animationDelay: '1.2s' }} />
-        {/* the circled line: what you know but did not get onto the paper */}
+        {[2, 5, 4, 1, 3, 0].map((k, i) => (
+          <path key={i} d={digits[k]} transform={`translate(${78 + i * 19} 34) scale(.85)`} fill="none" stroke={ink} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        ))}
+        {/* ruled lines, the red margin and the examiner's marks column */}
+        {Array.from({ length: 15 }, (_, i) => (
+          <path key={i} d={`M0 ${96 + i * 28}h400`} stroke="#d5dfe7" />
+        ))}
+        <path d="M58 66v454" stroke="#e4a29d" strokeWidth="1.5" />
+        <path d="M338 66v454M342 66v454" stroke="#c4d0da" />
+        {/* question numbers in the margin */}
+        <path d="M26 88l4-2v12M40 98a2 2 0 1 0 .1 0" fill="none" stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M24 314c2-4 10-4 10 0 0 4-10 8-10 12h10M42 326a2 2 0 1 0 .1 0" fill="none" stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
+        {/* the answer */}
+        {lines.map(([x, w, seed], i) => (
+          <path key={i} d={scribble(x, 92 + i * 28, w, seed)} fill="none" stroke={ink} strokeWidth="1.5" strokeLinecap="round" opacity=".85" />
+        ))}
+        {/* a small ledger: particulars, Dr, Cr */}
+        <g stroke="#9fb0bf" fill="none">
+          <rect x="74" y="262" width="250" height="88" />
+          <path d="M74 282h250M220 262v88M272 262v88" />
+        </g>
+        <path d={scribble(80, 276, 40, 21, 0.7)} fill="none" stroke={ink} strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M232 274h28M284 274h28" stroke="#9fb0bf" strokeWidth="5" strokeLinecap="round" opacity=".5" />
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <path d={scribble(80, 300 + i * 22, 100 + ((i * 37) % 30), 22 + i, 0.8)} fill="none" stroke={ink} strokeWidth="1.4" strokeLinecap="round" opacity=".85" />
+            <path d={scribble(i === 2 ? 282 : 228, 300 + i * 22, 30, 25 + i, 0.8)} fill="none" stroke={ink} strokeWidth="1.4" strokeLinecap="round" opacity=".85" />
+          </g>
+        ))}
+        {after.map(([x, w, seed], i) => (
+          <path key={i} d={scribble(x, 428 + i * 28, w, seed)} fill="none" stroke={ink} strokeWidth="1.5" strokeLinecap="round" opacity=".85" />
+        ))}
+
+        {/* red pen: ticks in the marks column */}
+        <path className="sip-pen" pathLength="1" d="M356 92l6 7 12-14" style={{ animationDelay: '0.9s' }} />
+        <path className="sip-pen" pathLength="1" d="M356 148l6 7 12-14" style={{ animationDelay: '1s' }} />
+        {/* a wavy underline under a line that lost marks */}
+        <path className="sip-pen" pathLength="1" d="M74 212q6-5 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0 12 0" style={{ animationDelay: '1.15s' }} />
+        <path className="sip-pen" pathLength="1" d="M356 200l14 14M370 200l-14 14" style={{ animationDelay: '1.3s' }} />
+        {/* the ledger row, circled: the same mistake as last time */}
         <path
           className="sip-pen"
           pathLength="1"
-          d="M80 222c40-22 230-26 262-6 22 14-10 30-120 32-80 2-150-6-146-20 3-10 30-14 60-15"
-          style={{ animationDelay: '1.35s' }}
+          d="M70 334c30-14 230-16 262-4 18 8-4 20-120 22-90 2-150-4-146-14 2-6 22-10 46-11"
+          style={{ animationDelay: '1.5s' }}
         />
-        {/* a question mark in the margin */}
-        <path className="sip-pen" pathLength="1" d="M352 300c0-12 22-12 22 0 0 9-11 9-11 19" style={{ animationDelay: '1.7s' }} />
-        <circle cx="363" cy="330" r="2.6" fill="#c8312b" className="sip-pen-dot" />
-        {/* the examiner's score, top right */}
-        <path className="sip-pen" pathLength="1" d="M318 22c26-8 52 4 52 22s-24 28-46 24-30-20-20-34" style={{ animationDelay: '0.9s' }} />
-        <path d="M332 47h26" stroke="#c8312b" strokeWidth="2" strokeLinecap="round" className="sip-pen-dot" />
+        <path className="sip-pen" pathLength="1" d="M206 358c4 16 14 26 30 30m-9 1 9-1-4-8" style={{ animationDelay: '1.8s' }} />
+        <text x="244" y="400" className="sip-pen-text" style={{ animationDelay: '2s' }}>
+          {GRAPHICS.sameMistake}
+        </text>
+        <path className="sip-pen" pathLength="1" d="M356 316l14 14M370 316l-14 14" style={{ animationDelay: '1.65s' }} />
+        {/* the score, circled, top right */}
+        <path className="sip-pen" pathLength="1" d="M330 14c26-8 52 4 52 22s-24 28-46 24-30-20-20-34" style={{ animationDelay: '0.7s' }} />
+        <text x="356" y="47" textAnchor="middle" className="sip-pen-text sip-pen-score" style={{ animationDelay: '0.85s' }}>
+          {GRAPHICS.score}
+        </text>
+        {/* paper clip */}
+        <path
+          d="M30 -14v52a10 10 0 0 0 20 0V-4a6 6 0 0 0-12 0v38"
+          fill="none"
+          stroke="#8796a5"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
       </svg>
     </div>
   );

@@ -15,9 +15,10 @@ export default function Footer({ cfg, wide = false }) {
   return (
     <footer className={`bg-hls-navy text-hls-platinum ${wide ? 'border-t border-white/10' : ''}`}>
       {/* Extra bottom space so the sticky bar never covers the footer. */}
-      <div className={`${wide ? 'sip-wide' : 'sip-col'} pb-28 pt-12`}>
-        <Logo tone="dark" className="block w-[120px] [&_img]:w-full" />
-        <ul className="mt-6 space-y-1">
+      {/* On /sip (wide), desktop gets one row: logo, links, small print. */}
+      <div className={wide ? 'sip-wide pb-28 pt-12 lg:flex lg:items-center lg:gap-12 lg:py-9' : 'sip-col pb-28 pt-12'}>
+        <Logo tone="dark" className="block w-[120px] flex-none [&_img]:w-full" />
+        <ul className={wide ? 'mt-6 space-y-1 lg:mt-0 lg:flex lg:flex-1 lg:gap-8 lg:space-y-0' : 'mt-6 space-y-1'}>
           <li>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className={link}>
               <InstagramIcon size={24} />
@@ -45,7 +46,9 @@ export default function Footer({ cfg, wide = false }) {
             </WhatsAppLink>
           </li>
         </ul>
-        <p className="mt-8 border-t border-white/10 pt-6 text-[13px] text-hls-mist">
+        <p
+          className={`mt-8 border-t border-white/10 pt-6 text-[13px] text-hls-mist ${wide ? 'lg:mt-0 lg:border-0 lg:pt-0' : ''}`}
+        >
           © {year} {owner} ·{' '}
           <a href="/sip/privacy" className="-my-3.5 inline-block py-3.5 text-hls-mist underline">
             Privacy

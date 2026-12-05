@@ -58,10 +58,15 @@ function P({ children, className = '' }) {
   return <p className={`sip-p ${className}`}>{children}</p>;
 }
 
-function Cta({ cfg, location, className = 'mt-10' }) {
+/**
+ * Book button. Section-end reminders (S2, S3, S4) are `quiet` (outlined), so
+ * they never look like a second copy of the filled button nearby: filled is
+ * kept for the hero, the S5 price box and the final call in S7.
+ */
+function Cta({ cfg, location, className = 'mt-10', quiet = false }) {
   return (
     <div className={className}>
-      <BookButton calendlyUrl={cfg.calendlyUrl} location={location} className="btn-primary sip-cta">
+      <BookButton calendlyUrl={cfg.calendlyUrl} location={location} className={quiet ? 'sip-cta sip-cta-quiet' : 'btn-primary sip-cta'}>
         {CTA_LABEL}
       </BookButton>
     </div>
@@ -145,7 +150,7 @@ function S2Section({ cfg }) {
       {S2.end.map((t) => (
         <P key={t}>{t}</P>
       ))}
-      <Cta cfg={cfg} location="s2" />
+      <Cta cfg={cfg} location="s2" quiet />
     </Section>
   );
 }
@@ -156,7 +161,7 @@ function S3Section({ cfg }) {
       <P>{S3.para}</P>
       <TakeawaySheet intro={S3.listIntro} items={S3.list} />
       <P className="sip-keep">{S3.keep}</P>
-      <Cta cfg={cfg} location="s3" />
+      <Cta cfg={cfg} location="s3" quiet />
     </Section>
   );
 }
@@ -211,7 +216,7 @@ function S4Section({ cfg }) {
           showTodo && <Todo show>Google reviews link (NEXT_PUBLIC_GOOGLE_REVIEWS_URL)</Todo>
         )}
       </div>
-      <Cta cfg={cfg} location="s4" />
+      <Cta cfg={cfg} location="s4" quiet />
     </Section>
   );
 }
@@ -286,7 +291,7 @@ function S7Section({ cfg }) {
 export default function SipPage({ cfg }) {
   return (
     <>
-      <Header tone="dark" />
+      <Header tone="dark" href="/" />
       <main id="main">
         <Hero cfg={cfg} />
         <S1Section />
