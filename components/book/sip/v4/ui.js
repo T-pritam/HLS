@@ -12,10 +12,10 @@ export function SampleTag({ show = true }) {
 
 // Widths and height/width ratio of each photo kind (scripts/build-sip-photos.mjs).
 const KINDS = {
-  // Frames from HLS's Instagram reels, cropped to 720x640.
-  reel: { w: [400, 720], ratio: 8 / 9 },
-  // The marked answer page, cropped to 720x600.
-  page: { w: [400, 720], ratio: 5 / 6 },
+  // Landscape 4:3 photos.
+  scene: { w: [400, 800], ratio: 3 / 4 },
+  // The hero photo, portrait 4:5.
+  tall: { w: [480, 960], ratio: 5 / 4 },
   // Himakanth's portrait, 4:5.
   him: { w: [320, 640], ratio: 5 / 4 },
 };
@@ -24,7 +24,7 @@ const KINDS = {
  * One of the photos in public/book/sip: WebP with a JPEG fallback, two
  * widths each.
  */
-export function Photo({ name, kind = 'reel', alt = '', sizes = '(min-width: 1024px) 40vw, 90vw', className = '', priority = false }) {
+export function Photo({ name, kind = 'scene', alt = '', sizes = '(min-width: 1024px) 40vw, 90vw', className = '', priority = false }) {
   const { w, ratio } = KINDS[kind];
   const [a, b] = w;
   const src = (x, ext) => `/book/sip/${name}-${x}.${ext}`;

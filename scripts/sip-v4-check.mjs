@@ -88,9 +88,9 @@ for (const width of [360, 390]) {
   check(style.centred.length === 0, 'headings are left-aligned', style.centred.join(' | '));
   check(style.arrows.length === 0, 'no arrows on buttons', style.arrows.join(' | '));
 
-  // DESIGN.md §7: only HIM LIFE SCHOOL's own photos.
+  // Only the five chosen photos: no collage, no stock faces next to names.
   const imgs = await page.$$eval('main img', (els) => els.map((e) => e.getAttribute('src')));
-  check(imgs.length > 0 && imgs.every((s) => /^\/book\/sip\/(hls-|himakanth-)/.test(s)), 'every photo is an HLS photo', imgs.join(', '));
+  check(imgs.length === 5 && imgs.every((s) => /^\/book\/sip\/(h-main|s-think|s-writing|s-mentor|himakanth)-/.test(s)), 'only the five chosen photos', imgs.join(', '));
 
   // Checklist: tick two lines, the counter says 2.
   await page.locator('.v4-tick').nth(0).click();

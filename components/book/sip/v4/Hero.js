@@ -39,9 +39,8 @@ function ScoreSlip() {
 }
 
 /**
- * Hero: the headline and the offer on the left; on the right a real photo
- * from HIM LIFE SCHOOL (Himakanth holding up a marked paper) with the score
- * slip on it. No collage, no stats.
+ * Hero: the headline and the offer on the left; on the right one photo with
+ * the score slip on it. No collage, no stats.
  */
 export default function Hero({ cfg }) {
   return (
@@ -79,7 +78,7 @@ export default function Hero({ cfg }) {
 
         <div className="v4-hero-media">
           <div className="v4-hero-photo">
-            <Photo name="hls-mentor-paper" alt={PHOTO_ALT.hero} priority sizes="(min-width: 1024px) 540px, 92vw" />
+            <Photo name="h-main" kind="tall" alt={PHOTO_ALT.hero} priority sizes="(min-width: 1024px) 460px, 92vw" />
           </div>
           <ScoreSlip />
         </div>
