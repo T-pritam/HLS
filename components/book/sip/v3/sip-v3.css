@@ -470,7 +470,12 @@
   text-underline-offset: 3px;
 }
 
-/* Photo columns: rounded pills that keep scrolling. */
+/* Photo columns: rounded pills that keep scrolling. The chip sits in the
+   wrapper, outside the faded (masked) columns. */
+.v3-cols-wrap {
+  position: relative;
+}
+
 .v3-cols {
   position: relative;
   display: grid;
@@ -694,16 +699,21 @@
     gap: 18px 28px;
   }
 
-  /* Zig-zag: the right-hand cards sit lower. */
+  /* Zig-zag: the right-hand cards sit lower. Offset with top, not a
+     transform, which the scroll reveal animates. */
+  .v3-problem-slot {
+    position: relative;
+  }
+
   .v3-problem-slot:nth-child(even) {
-    transform: translateY(46px);
+    top: 46px;
   }
 
   .v3-problem-slot:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     width: calc(50% - 14px);
     margin-inline: auto;
-    transform: translateY(30px);
+    top: 30px;
   }
 }
 

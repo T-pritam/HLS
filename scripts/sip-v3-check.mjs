@@ -8,6 +8,7 @@
  * whose node_modules has it (default: ~/projects/ImageDrive).
  * Screenshots go to SHOT_DIR when it is set.
  */
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 
@@ -56,20 +57,6 @@ for (const width of [360, 390]) {
   const hrefs = await page.$$eval('[data-cta]', (els) => els.map((e) => e.getAttribute('href') || ''));
   check(hrefs.length >= 7 && hrefs.every((h) => /^https:\/\//.test(h)), `all ${hrefs.length} Book buttons have a link`);
 
-  // Booking card: picking a day puts that date on the Calendly link (only when Calendly is configured).
-  await page.locator('#s3').scrollIntoViewIfNeeded();
-  const day = page.locator('.v3-day').nth(2);
-  await day.click();
-  const pressed = await day.getAttribute('aria-pressed');
-  // The link is updated just after the re-render.
-  await page
-    .waitForFunction(() => /[?&]date=/.test(document.querySelector('[data-cta="s3-booking"]').href), null, { timeout: 2000 })
-    .catch(() => {});
-  const bookHref = await page.locator('[data-cta="s3-booking"]').getAttribute('href');
-  check(pressed === 'true', 'a day chip can be picked');
-  if (bookHref.includes('calendly.com')) check(/[?&]date=\d{4}-\d{2}-\d{2}/.test(bookHref), 'picked day is on the Calendly link', bookHref);
-  else console.log('NOTE  no Calendly link configured: booking card opens WhatsApp');
-
   // Problem cards tick and count.
   await page.locator('.v3-problem').nth(0).click();
   await page.locator('.v3-problem').nth(2).click();
@@ -97,6 +84,68 @@ for (const width of [360, 390]) {
   const names = await page.$$eval('.v3-marquee-track, .v3-col-track', (els) => els.map((e) => getComputedStyle(e).animationName));
   check(names.every((n) => n === 'none'), 'marquees off under reduced motion', names.join(','));
   await ctx.close();
+}
+
+// 5. Every Book button reports a location the booking API accepts (else bookings save as "unknown").
+{
+  const allowed = JSON.parse(
+    readFileSync(new URL('../lib/book/schema.js', import.meta.url), 'utf8')
+      .match(/BOOK_LOCATIONS = (\[[^\]]*\])/)[1]
+      .replaceAll("'", '"'),
+  );
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(`${BASE}/sip`, { waitUntil: 'domcontentloaded' });
+  const locs = await page.$$eval('[data-cta]', (els) => [...new Set(els.map((e) => e.dataset.cta))]);
+  const bad = locs.filter((l) => !allowed.includes(l));
+  check(bad.length === 0, 'every Book button location is accepted by the booking API', bad.join(','));
+
+  // 7. Hero stats already on screen never drop to 0 while motion loads (first ~3.5s).
+  const seen = new Set();
+  for (let i = 0; i < 24; i++) {
+    seen.add(await page.locator('[data-countup]').first().textContent());
+    await page.waitForTimeout(150);
+  }
+  check([...seen].every((t) => t === '30'), 'on-screen hero stat does not reset to 0', [...seen].join(' '));
+
+  // 6. Once motion has loaded, content below the fold stays in the accessibility tree and focusable.
+  const vis = await page.evaluate(() => getComputedStyle(document.querySelector('#s7 .v3-panel')).visibility);
+  check(vis === 'visible', 'below-the-fold content is not visibility:hidden', vis);
+
+
+  // 8. The hero chip is not inside the masked photo columns (which fade it).
+  const masked = await page.evaluate(() => Boolean(document.querySelector('.v3-hero-chip').closest('.v3-cols')));
+  check(!masked, 'hero chip sits outside the faded photo columns');
+
+  // 9. Problem cards zig-zag on wide screens after they have been revealed.
+  await page.locator('.v3-problems').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const [a, b] = await page.$$eval('.v3-problem-slot', (els) => els.slice(0, 2).map((e) => e.getBoundingClientRect().top));
+  check(b - a > 30, 'problem cards zig-zag at 1440px', `${Math.round(b - a)}px`);
+
+  // 10. Day chips: with Calendly, tapping one opens Calendly on that day; without it, there are no chips.
+  const hasCalendly = (await page.locator('[data-cta="hero"]').getAttribute('href')).includes('calendly.com');
+  if (hasCalendly) {
+    // Calendly's own pages are stubbed; the widget may already be loaded (fetched on idle).
+    await page.route('https://calendly.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }));
+    await page.locator('#s3').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+    await page.locator('.v3-day').nth(1).click();
+    // Either the popup opens (iframe) or the page goes to Calendly: both must carry the day.
+    const dated = /calendly\.com.*[?&]date=\d{4}-\d{2}-\d{2}/;
+    const opened = await page
+      .waitForFunction(
+        (re) => new RegExp(re).test(location.href) || [...document.querySelectorAll('iframe')].some((f) => new RegExp(re).test(f.src)),
+        dated.source,
+        { timeout: 8000 },
+      )
+      .then(() => true, () => false)
+      .catch(() => dated.test(page.url()));
+    check(opened || dated.test(page.url()), 'tapping a day opens Calendly on that day', page.url());
+  } else {
+    const chips = await page.locator('.v3-day').count();
+    check(chips === 0, 'no day chips when no Calendly link is set', String(chips));
+  }
+  await page.close();
 }
 
 await browser.close();

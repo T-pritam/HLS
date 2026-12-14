@@ -48,7 +48,8 @@ export default function Motion() {
         });
         document.querySelectorAll('[data-loop]').forEach((el) => loop(gsap, el));
         reveal(gsap, ScrollTrigger);
-        document.querySelectorAll('[data-countup]').forEach((el) => countUp(gsap, el));
+        // Numbers already on screen keep their value (no flash to 0).
+        document.querySelectorAll('[data-countup]').forEach((el) => below(el) && countUp(gsap, el));
         document.querySelectorAll('[data-parallax]').forEach((el) => {
           gsap.to(el, {
             yPercent: -10,
@@ -76,15 +77,27 @@ export default function Motion() {
 
 const below = (el) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
 
-/** Sections and cards rise in, in small batches, as they reach the screen. */
+/**
+ * Sections and cards rise in, in small batches, as they reach the screen.
+ * Opacity only (not visibility), so screen readers and the Tab key still
+ * reach everything below the fold; the transform is removed afterwards so
+ * CSS transforms (hover nudges) work again.
+ */
 function reveal(gsap, ScrollTrigger) {
   const els = [...document.querySelectorAll('[data-reveal]')].filter(below);
   if (!els.length) return;
-  gsap.set(els, { autoAlpha: 0, y: 28 });
+  gsap.set(els, { opacity: 0, y: 28 });
+  // Tabbing onto something not yet revealed shows it at once.
+  const show = (e) => {
+    const el = e.target.closest('[data-reveal]');
+    if (el && els.includes(el)) gsap.to(el, { opacity: 1, y: 0, duration: 0.3, clearProps: 'transform', overwrite: true });
+  };
+  document.addEventListener('focusin', show);
   ScrollTrigger.batch(els, {
     start: 'top 88%',
     once: true,
-    onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }),
+    onEnter: (batch) =>
+      gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true, clearProps: 'transform' }),
   });
 }
 

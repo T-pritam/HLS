@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import BookButton from '../BookButton';
+import { openCalendly, pixel, setBookingLocation } from '../client';
 import { BOOKING } from '@/lib/book/sip-extras.mjs';
 import { CTA_LABEL } from '@/lib/book/script';
 
@@ -22,13 +23,30 @@ export function calendlyForDay(base, day) {
 
 /**
  * S3's booking card, in the style of a slot picker: the next seven days as
- * chips. Picking one opens Calendly on that day; the times shown there are
+ * chips. Tapping one opens Calendly on that day; the times shown there are
  * the real free slots. Days are built in the browser (the visitor's own
- * date), so the server renders empty chips first.
+ * date), so the server renders empty chips first. With no Calendly link the
+ * booking goes to WhatsApp, so there are no chips to pick, only the button.
  */
+const LOCATION = 's3';
+
 export default function BookingCard({ calendlyUrl }) {
   const [days, setDays] = useState([]);
   const [picked, setPicked] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  async function pick(key) {
+    setPicked(key);
+    if (busy) return;
+    pixel('trackCustom', 'BookCallClick', { location: LOCATION });
+    setBookingLocation(LOCATION);
+    setBusy(true);
+    try {
+      await openCalendly(calendlyForDay(calendlyUrl, key));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     const today = new Date();
@@ -39,6 +57,16 @@ export default function BookingCard({ calendlyUrl }) {
       }),
     );
   }, []);
+
+  if (!calendlyUrl) {
+    return (
+      <div className="v3-booking" data-reveal>
+        <BookButton calendlyUrl={null} location={LOCATION} className="v3-btn v3-btn-block">
+          {CTA_LABEL}
+        </BookButton>
+      </div>
+    );
+  }
 
   return (
     <div className="v3-booking" data-reveal>
@@ -52,7 +80,8 @@ export default function BookingCard({ calendlyUrl }) {
             className={`v3-day ${picked === d.key ? 'is-on' : ''}`}
             aria-pressed={picked === d.key}
             disabled={!d.wd}
-            onClick={() => setPicked(d.key)}
+            aria-busy={(busy && picked === d.key) || undefined}
+            onClick={() => pick(d.key)}
           >
             {d.wd && (
               <>
@@ -66,7 +95,7 @@ export default function BookingCard({ calendlyUrl }) {
       </div>
       <BookButton
         calendlyUrl={calendlyForDay(calendlyUrl, typeof picked === 'string' ? picked : null)}
-        location="s3-booking"
+        location={LOCATION}
         className="v3-btn v3-btn-block"
       >
         {CTA_LABEL}

@@ -15,19 +15,21 @@ const TINTS = ['#cfe3f5', '#ffd9c7', '#d8f0e3', '#e6dcf7'];
 
 function PhotoColumns({ cfg }) {
   return (
-    <div className="v3-cols" aria-label={PHOTO_ALT.hero} role="img">
-      {COLUMNS.map((col, c) => (
-        <div key={c} className={`v3-col ${c === 1 ? 'v3-col-down' : ''}`} aria-hidden="true">
-          {/* Two copies, so the loop has no seam. */}
-          <div className="v3-col-track">
-            {[...col, ...col].map((name, i) => (
-              <div key={i} className="v3-pillimg" style={{ background: TINTS[(i + c) % TINTS.length] }}>
-                <Photo name={name} kind="portrait" sizes="160px" priority={i < 2} />
-              </div>
-            ))}
+    <div className="v3-cols-wrap">
+      <div className="v3-cols" aria-label={PHOTO_ALT.hero} role="img">
+        {COLUMNS.map((col, c) => (
+          <div key={c} className={`v3-col ${c === 1 ? 'v3-col-down' : ''}`} aria-hidden="true">
+            {/* Two copies, so the loop has no seam. */}
+            <div className="v3-col-track">
+              {[...col, ...col].map((name, i) => (
+                <div key={i} className="v3-pillimg" style={{ background: TINTS[(i + c) % TINTS.length] }}>
+                  <Photo name={name} kind="portrait" sizes="160px" priority={i < 2} />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
       <div className="v3-hero-chip">
         <span className="v3-live-dot" aria-hidden="true" />
         <span>{HERO.offerNote}</span>
