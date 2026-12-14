@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import BookButton from '../BookButton';
 import { openCalendly, pixel, setBookingLocation } from '../client';
 import { BOOKING } from '@/lib/book/sip-extras.mjs';
-import { CTA_LABEL } from '@/lib/book/script';
+import { CTA_LABEL, HERO } from '@/lib/book/script';
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -22,11 +22,12 @@ export function calendlyForDay(base, day) {
 }
 
 /**
- * S3's booking card, in the style of a slot picker: the next seven days as
- * chips. Tapping one opens Calendly on that day; the times shown there are
- * the real free slots. Days are built in the browser (the visitor's own
- * date), so the server renders empty chips first. With no Calendly link the
- * booking goes to WhatsApp, so there are no chips to pick, only the button.
+ * S3's booking ticket: the next seven days as a swipeable strip of chips,
+ * then a perforated stub with the offer and the Book button. Tapping a day
+ * opens Calendly on that day; the times shown there are the real free
+ * slots. Days are built in the browser (the visitor's own date), so the strip
+ * fills in once the page is running. With no Calendly link the booking goes
+ * to WhatsApp, so there are no days to pick, only the button.
  */
 const LOCATION = 's3';
 
@@ -58,48 +59,58 @@ export default function BookingCard({ calendlyUrl }) {
     );
   }, []);
 
+  const stub = (
+    <div className="v4-ticket-stub">
+      <p className="v4-ticket-price">
+        <s>
+          <span className="sr-only">Was </span>
+          {HERO.oldPrice}
+        </s>
+        <strong>{HERO.offerNote}</strong>
+      </p>
+      <BookButton
+        calendlyUrl={calendlyUrl ? calendlyForDay(calendlyUrl, typeof picked === 'string' ? picked : null) : null}
+        location={LOCATION}
+        className="v4-btn v4-btn-block"
+      >
+        {CTA_LABEL}
+      </BookButton>
+    </div>
+  );
+
+  // No Calendly link: booking goes to WhatsApp, so there are no days to pick.
   if (!calendlyUrl) {
     return (
-      <div className="v3-booking" data-reveal>
-        <BookButton calendlyUrl={null} location={LOCATION} className="v3-btn v3-btn-block">
-          {CTA_LABEL}
-        </BookButton>
+      <div className="v4-ticket" data-reveal>
+        <p className="v4-ticket-title">{HERO.offer}</p>
+        <span className="v4-ticket-perf" aria-hidden="true" />
+        {stub}
       </div>
     );
   }
 
   return (
-    <div className="v3-booking" data-reveal>
-      <p className="v3-booking-title">{BOOKING.title}</p>
-      <p className="v3-booking-note">{BOOKING.note}</p>
-      <div className="v3-days" role="group" aria-label={BOOKING.title}>
-        {(days.length ? days : Array.from({ length: 7 }, (_, i) => ({ key: i, i }))).map((d) => (
+    <div className="v4-ticket" data-reveal>
+      <p className="v4-ticket-title">{BOOKING.title}</p>
+      <p className="v4-ticket-note">{BOOKING.note}</p>
+      <div className="v4-days" role="group" aria-label={BOOKING.title}>
+        {days.map((d) => (
           <button
             key={d.key}
             type="button"
-            className={`v3-day ${picked === d.key ? 'is-on' : ''}`}
+            className={`v4-day ${picked === d.key ? 'is-on' : ''}`}
             aria-pressed={picked === d.key}
-            disabled={!d.wd}
             aria-busy={(busy && picked === d.key) || undefined}
             onClick={() => pick(d.key)}
           >
-            {d.wd && (
-              <>
-                <span className="v3-day-wd">{d.i === 0 ? BOOKING.today : d.i === 1 ? BOOKING.tomorrow : d.wd}</span>
-                <span className="v3-day-num">{d.day}</span>
-                <span className="v3-day-mon">{d.mon}</span>
-              </>
-            )}
+            <span className="v4-day-wd">{d.i === 0 ? BOOKING.today : d.i === 1 ? BOOKING.tomorrow : d.wd}</span>
+            <span className="v4-day-num">{d.day}</span>
+            <span className="v4-day-mon">{d.mon}</span>
           </button>
         ))}
       </div>
-      <BookButton
-        calendlyUrl={calendlyForDay(calendlyUrl, typeof picked === 'string' ? picked : null)}
-        location={LOCATION}
-        className="v3-btn v3-btn-block"
-      >
-        {CTA_LABEL}
-      </BookButton>
+      <span className="v4-ticket-perf" aria-hidden="true" />
+      {stub}
     </div>
   );
 }
