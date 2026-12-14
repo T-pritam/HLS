@@ -21,6 +21,8 @@ import { useEffect } from 'react';
  *   data-ring   a progress ring             data-stamp the stamp that lands
  *   data-count  a number that counts up     data-bar   a bar that grows
  *   data-spin   keeps turning while on screen (CSS, class .is-running)
+ *   data-reveal   (v3) rises and fades in when it scrolls into view
+ *   data-countup  (v3) a number that counts up from 0 (data-decimals)
  */
 export default function Motion() {
   useEffect(() => {
@@ -45,6 +47,8 @@ export default function Motion() {
           build(gsap, el);
         });
         document.querySelectorAll('[data-loop]').forEach((el) => loop(gsap, el));
+        reveal(gsap, ScrollTrigger);
+        document.querySelectorAll('[data-countup]').forEach((el) => countUp(gsap, el));
         document.querySelectorAll('[data-parallax]').forEach((el) => {
           gsap.to(el, {
             yPercent: -10,
@@ -68,6 +72,38 @@ export default function Motion() {
   }, []);
 
   return null;
+}
+
+const below = (el) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
+
+/** Sections and cards rise in, in small batches, as they reach the screen. */
+function reveal(gsap, ScrollTrigger) {
+  const els = [...document.querySelectorAll('[data-reveal]')].filter(below);
+  if (!els.length) return;
+  gsap.set(els, { autoAlpha: 0, y: 28 });
+  ScrollTrigger.batch(els, {
+    start: 'top 88%',
+    once: true,
+    onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true }),
+  });
+}
+
+/** Counts a number up from 0 once, when it comes into view. Keeps Indian digit grouping. */
+function countUp(gsap, el) {
+  const to = Number(el.dataset.countup) || 0;
+  const decimals = Number(el.dataset.decimals) || 0;
+  const show = (v) => {
+    el.textContent = decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString('en-IN');
+  };
+  const state = { v: 0 };
+  show(0);
+  gsap.to(state, {
+    v: to,
+    duration: 1.6,
+    ease: 'power2.out',
+    onUpdate: () => show(state.v),
+    scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+  });
 }
 
 /**

@@ -1,5 +1,5 @@
 import Script from 'next/script';
-import { Fraunces, Hanken_Grotesk } from 'next/font/google';
+import { Fraunces, Hanken_Grotesk, Plus_Jakarta_Sans } from 'next/font/google';
 import './book.css';
 import { SITE_URL, SITE_NAME, robotsMeta, verification } from '@/lib/seo';
 import { getPublicConfig } from '@/lib/book/config';
@@ -11,7 +11,17 @@ import { HERO } from '@/lib/book/script';
 const fraunces = Fraunces({
   subsets: ['latin'],
   weight: ['400'],
+  // Italic: the /sip stat numbers.
+  style: ['normal', 'italic'],
   variable: '--font-fraunces',
+  display: 'swap',
+});
+
+// /sip v3 headings.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-jakarta',
   display: 'swap',
 });
 
@@ -73,7 +83,7 @@ function MetaPixel({ id }) {
 export default function BookLayout({ children }) {
   const { metaPixelId } = getPublicConfig();
   return (
-    <html lang="en-IN" className={`${fraunces.variable} ${hanken.variable}`}>
+    <html lang="en-IN" className={`${fraunces.variable} ${hanken.variable} ${jakarta.variable}`}>
       <body className="book-body">
         {children}
         <MetaPixel id={metaPixelId} />
