@@ -21,7 +21,7 @@ import { PHOTO_ALT, TESTIMONIALS_TITLE } from '@/lib/book/sip-extras.mjs';
 /**
  * /sip: the approved sales script (lib/book/script.js, locked, same order)
  * set out like a letter from the mentors: one typeface, left-aligned text,
- * real HIM LIFE SCHOOL photos, graphics only where they explain. The design
+ * photos, graphics only where they explain. The design
  * rules are in DESIGN.md; styles in ./v4/sip-v4.css. Layout text and sample
  * data live in lib/book/sip-extras.mjs.
  *
@@ -63,7 +63,7 @@ function S1Section({ cfg }) {
           </div>
         </div>
         <figure className="v4-split-photo">
-          <Photo name="hls-student-paper" alt={PHOTO_ALT.student} sizes="(min-width: 1024px) 420px, 92vw" />
+          <Photo name="s-think" alt={PHOTO_ALT.think} sizes="(min-width: 1024px) 420px, 92vw" />
         </figure>
       </div>
       <div className="v4-wrap">
@@ -92,7 +92,7 @@ function S2Section({ cfg }) {
           <p className="v4-big">{S2.quote1}</p>
         </div>
         <figure className="v4-split-photo">
-          <Photo name="hls-marked-page" kind="page" alt={PHOTO_ALT.page} sizes="(min-width: 1024px) 420px, 92vw" />
+          <Photo name="s-writing" alt={PHOTO_ALT.writing} sizes="(min-width: 1024px) 420px, 92vw" />
         </figure>
       </div>
 
@@ -141,7 +141,7 @@ function S3Section({ cfg }) {
         <div className="v4-book-grid">
           <div className="v4-know-wrap">
             <figure className="v4-know-photo">
-              <Photo name="hls-himakanth-desk" alt={PHOTO_ALT.desk} sizes="(min-width: 1024px) 560px, 92vw" />
+              <Photo name="s-mentor" alt={PHOTO_ALT.mentor} sizes="(min-width: 1024px) 560px, 92vw" />
             </figure>
             <h3 className="v4-h3">{S3.listIntro}</h3>
             <ol className="v4-know">

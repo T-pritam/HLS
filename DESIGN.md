@@ -10,7 +10,7 @@ Status: built 14 Dec 2026. Nothing here changes the approved script
 hero eyebrow (locked script, ask the client) and the sample data (§2, #15).
 `scripts/sip-v4-check.mjs` measures the rules it can: one typeface, no
 italic, no all-caps, shadows only on the ticket and dock, left-aligned
-headings, only HLS photos, and only the pen moving on load.
+headings, only the five chosen photos, and only the pen moving on load.
 
 ---
 
@@ -172,6 +172,11 @@ Section by section:
 - `prefers-reduced-motion`: nothing moves at all; the circle is drawn.
 
 ## 7. Photos
+
+Decision 14 Dec 2026: frames from HLS's Instagram reels were tried and were
+not good enough. The page keeps the Pexels placeholders (hero, S1, S2, S3)
+plus Himakanth's own photo until the client sends real photos. The order
+below is what to ask the client for.
 
 The stock photos are the largest remaining tell. Replace them in this order:
 
