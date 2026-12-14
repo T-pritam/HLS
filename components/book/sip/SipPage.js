@@ -110,44 +110,42 @@ function S2Section({ cfg }) {
   return (
     <section id="s2" aria-labelledby="s2-title" className="v4-section v4-dark">
       <div className="v4-wrap">
-        <Head n={2} id="s2" label={CHAPTERS.s2} title={S2.title} accent="hasn't fixed it" tone="dark" className="v4-head-wide" />
-        <div className="v4-cols2" data-reveal>
-          {S2.intro.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
-        <ScrubQuote text={S2.quote1} />
-
-        <div className="v4-band" data-reveal>
-          <div className="v4-band-img" data-parallax-img>
-            <Photo name="s-writing" alt={PHOTO_ALT.writing} sizes="100vw" />
+        <Head n={2} id="s2" label={CHAPTERS.s2} title={S2.title} accent="hasn't fixed it" tone="dark" className="v4-head-center" />
+        <div className="v4-bento">
+          <div className="v4-tile v4-span-7" data-reveal>
+            {S2.intro.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+            <ScrubQuote text={S2.quote1} />
           </div>
-        </div>
-
-        <div className="v4-block" data-reveal>
-          <p className="v4-block-lead">{S2.twoPlaces}</p>
-          <TwoPlaces />
-        </div>
-
-        <div className="v4-pair">
-          <div className="v4-card-dark" data-reveal>
+          <div className="v4-tile v4-tile-photo v4-span-5" data-reveal>
+            <div className="v4-tile-img" data-parallax-img>
+              <Photo name="s-writing" alt={PHOTO_ALT.writing} sizes="(min-width: 1024px) 40vw, 92vw" />
+            </div>
+          </div>
+          <div className="v4-tile v4-span-12" data-reveal>
+            <p>{S2.twoPlaces}</p>
+            <TwoPlaces />
+          </div>
+          <div className="v4-tile v4-span-6" data-reveal>
             <p>{testSeries}</p>
             <ScoreCard />
             <p className="v4-redline">{silly}</p>
           </div>
-          <div className="v4-card-dark" data-reveal>
+          <div className="v4-tile v4-span-6" data-reveal>
             <p>{S2.loopLead}</p>
             <Loop />
           </div>
+          <div className="v4-tile v4-tile-hl v4-span-12" data-reveal>
+            <ScrubQuote text={S2.quote2} className="v4-scrub-lg" />
+            <div className="v4-cols2">
+              {S2.end.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+            </div>
+            <Cta cfg={cfg} location="s2" light />
+          </div>
         </div>
-
-        <ScrubQuote text={S2.quote2} className="v4-scrub-lg" />
-        <div className="v4-cols2" data-reveal>
-          {S2.end.map((t) => (
-            <p key={t}>{t}</p>
-          ))}
-        </div>
-        <Cta cfg={cfg} location="s2" light />
       </div>
     </section>
   );
@@ -157,8 +155,8 @@ function S3Section({ cfg }) {
   return (
     <section id="s3" aria-labelledby="s3-title" className="v4-section v4-paper">
       <div className="v4-wrap">
-        <Head n={3} id="s3" label={CHAPTERS.s3} title={S3.title} accent="on the call" />
-        <p className="v4-intro" data-reveal>
+        <Head n={3} id="s3" label={CHAPTERS.s3} title={S3.title} accent="on the call" className="v4-head-center" />
+        <p className="v4-intro v4-intro-center" data-reveal>
           {S3.para}
         </p>
         <div className="v4-book-grid">
@@ -220,8 +218,8 @@ function S4Section({ cfg }) {
   return (
     <section id="s4" aria-labelledby="s4-title" className="v4-section">
       <div className="v4-wrap">
-        <Head n={4} id="s4" label={CHAPTERS.s4} title={S4.title} accent="listen to us" />
-        <p className="v4-intro" data-reveal>
+        <Head n={4} id="s4" label={CHAPTERS.s4} title={S4.title} accent="listen to us" className="v4-head-center" />
+        <p className="v4-intro v4-intro-center" data-reveal>
           {S4.intro}
         </p>
         <div className="v4-compare" data-reveal>
@@ -235,7 +233,7 @@ function S4Section({ cfg }) {
 
         <div className="v4-team" data-reveal>
           <div className="v4-team-photo">
-            <Photo name="himakanth" kind="portrait" alt={PHOTO_ALT.himakanth} sizes="(min-width: 1024px) 360px, 80vw" />
+            <Photo name="himakanth" kind="him" alt={PHOTO_ALT.himakanth} sizes="(min-width: 900px) 340px, 80vw" />
           </div>
           <div>
             <p className="v4-lead">{S4.team}</p>
@@ -286,7 +284,7 @@ function S4Section({ cfg }) {
           </div>
           <Quotes />
         </div>
-        <Cta cfg={cfg} location="s4" />
+        <Cta cfg={cfg} location="s4" className="v4-cta-center" />
       </div>
     </section>
   );
@@ -325,7 +323,7 @@ function S6Section() {
   return (
     <section id="s6" aria-labelledby="s6-title" className="v4-section">
       <div className="v4-wrap">
-        <Head n={6} id="s6" label={CHAPTERS.s6} title={S6.title} accent="won't do" />
+        <Head n={6} id="s6" label={CHAPTERS.s6} title={S6.title} accent="won't do" className="v4-head-center" />
         <ul className="v4-promises">
           {S6.paras.map((t, i) => {
             const G = glyphs[i];
