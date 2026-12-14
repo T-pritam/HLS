@@ -81,7 +81,7 @@ export default function BookingCard({ calendlyUrl }) {
   // No Calendly link: booking goes to WhatsApp, so there are no days to pick.
   if (!calendlyUrl) {
     return (
-      <div className="v4-ticket" data-reveal>
+      <div className="v4-ticket">
         <p className="v4-ticket-title">{HERO.offer}</p>
         <span className="v4-ticket-perf" aria-hidden="true" />
         {stub}
@@ -90,7 +90,7 @@ export default function BookingCard({ calendlyUrl }) {
   }
 
   return (
-    <div className="v4-ticket" data-reveal>
+    <div className="v4-ticket">
       <p className="v4-ticket-title">{BOOKING.title}</p>
       <p className="v4-ticket-note">{BOOKING.note}</p>
       <div className="v4-days" role="group" aria-label={BOOKING.title}>
