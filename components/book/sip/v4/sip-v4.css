@@ -1600,7 +1600,7 @@
   padding: 28px 24px;
   border-radius: var(--radius);
   background: var(--paper);
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 @media (min-width: 768px) {
@@ -1640,8 +1640,24 @@
   margin-top: 22px;
 }
 
-.v4-quote {
+/* Without JavaScript the quotes stack; once running, they share one cell. */
+.v4-quote-stage {
+  gap: 28px;
+}
+
+.v4-quotes:not(.is-ready) .v4-quote-nav {
+  display: none;
+}
+
+.v4-quotes.is-ready .v4-quote-stage {
+  gap: 0;
+}
+
+.v4-quotes.is-ready .v4-quote {
   grid-area: 1 / 1;
+}
+
+.v4-quote {
   display: grid;
   grid-template-columns: 72px 1fr;
   gap: 18px;
@@ -1653,6 +1669,7 @@
   transition: opacity 500ms var(--ease), transform 500ms var(--ease), visibility 0s linear 500ms;
 }
 
+.v4-quotes:not(.is-ready) .v4-quote,
 .v4-quote.is-active {
   opacity: 1;
   visibility: visible;

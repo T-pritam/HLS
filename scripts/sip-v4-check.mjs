@@ -34,7 +34,7 @@ for (const width of [360, 390]) {
     sw: document.documentElement.scrollWidth,
     iw: window.innerWidth,
     dock: document.querySelector('.v4-dock').classList.contains('is-shown'),
-    wide: [...document.querySelectorAll('main .v4-ticket, main .v4-takeaway, main .v4-quotes, main .v4-stage')]
+    wide: [...document.querySelectorAll('main .v4-ticket, main .v4-takeaway, main .v4-quotes, main .v4-stage, main .v4-glass, main .v4-pen')]
       .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
       .map((el) => el.className),
   }));
@@ -90,6 +90,17 @@ for (const width of [360, 390]) {
   const after = await page.locator('.v4-quote.is-active blockquote').textContent();
   const active = await page.locator('.v4-quote.is-active').count();
   check(active === 1 && before !== after, 'Next story shows the next quote, one at a time');
+  const live = await page.locator('.v4-quote-stage').getAttribute('aria-live');
+  check(live === 'polite', 'a story changed by hand is announced to screen readers', String(live));
+  const pause = page.getByRole('button', { name: 'Pause stories' });
+  const hasPause = (await pause.count()) === 1;
+  if (hasPause) {
+    await pause.click();
+    await page.mouse.move(5, 5); // off the card, so hover no longer pauses it
+    await page.waitForTimeout(300);
+  }
+  const stillPlaying = await page.locator('.v4-quotes.is-playing').count();
+  check(hasPause && stillPlaying === 0, 'the Pause button stops the stories autoplay');
 
   // The old price gets struck through once it scrolls into view.
   await page.locator('#s5').scrollIntoViewIfNeeded();
@@ -100,6 +111,10 @@ for (const width of [360, 390]) {
   // Content below the fold stays visible to assistive tech once motion has loaded.
   const vis = await page.evaluate(() => getComputedStyle(document.querySelector('#s7 .v4-fork-new')).visibility);
   check(vis === 'visible', 'below-the-fold content is not visibility:hidden', vis);
+  await page.locator('#s7 .v4-fork').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const inlineOpacity = await page.$eval('#s7 .v4-fork-same', (el) => el.style.opacity);
+  check(inlineOpacity === '', 'revealed cards keep no inline opacity (CSS hover fades still work)', inlineOpacity);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/v4-1440.png`, fullPage: true });
   await page.close();
 }
@@ -112,6 +127,9 @@ for (const width of [360, 390]) {
   await page.waitForTimeout(1500);
   const hidden = await page.$$eval('main h1, main h2', (els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1 || e.getBoundingClientRect().height === 0).map((e) => e.textContent));
   check(hidden.length === 0, 'all titles visible without JavaScript', hidden.join(' | '));
+  const quotes = await page.$$eval('.v4-quote', (els) => els.filter((e) => getComputedStyle(e).visibility === 'visible' && Number(getComputedStyle(e).opacity) === 1).length);
+  const total = await page.locator('.v4-quote').count();
+  check(quotes === total, 'every student story is readable without JavaScript', `${quotes} of ${total}`);
   await ctx.close();
 }
 
