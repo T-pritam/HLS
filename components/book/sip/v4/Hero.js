@@ -1,115 +1,57 @@
 import BookButton from '../BookButton';
 import WhatsAppLink from '../WhatsAppLink';
 import { WhatsAppIcon } from '../icons';
-import HeroFx from './HeroFx';
-import { Heading, Photo, SampleTag } from './ui';
+import { Photo } from './ui';
 import { CTA_LABEL, GRAPHICS, HERO, WHATSAPP_DISPLAY, withN } from '@/lib/book/script';
-import { PHOTO_ALT, STATS } from '@/lib/book/sip-extras.mjs';
+import { PHOTO_ALT } from '@/lib/book/sip-extras.mjs';
 
-export function Arrow() {
+/**
+ * The score slip: 46 out of 100 and where the marks went. The examiner's red
+ * pen circles one line and writes "same mistake" beside it. This circle is
+ * the page's one moment of motion: it draws itself once on load (CSS, about
+ * 0.8s). With reduced motion it is simply there.
+ */
+function ScoreSlip() {
+  const marked = 2; // "the presentation"
   return (
-    <svg className="v4-btn-arrow" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function fmt(n, decimals) {
-  return decimals ? n.toFixed(decimals) : n.toLocaleString('en-IN');
-}
-
-/** 46 out of 100, and the four things the number doesn't tell you. */
-function ScoreGlass() {
-  const r = 34;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="v4-glass v4-layer" style={{ '--depth': 22 }} aria-hidden="true">
-      <div className="v4-glass-ring">
-        <svg viewBox="0 0 84 84" width="84" height="84">
-          <circle cx="42" cy="42" r={r} fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="7" />
-          <circle
-            className="v4-ring"
-            cx="42"
-            cy="42"
-            r={r}
-            fill="none"
-            stroke="#ff7a6e"
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - 0.46)}
-            style={{ '--c': c }}
-            transform="rotate(-90 42 42)"
-          />
-        </svg>
-        <p>
-          <strong>{GRAPHICS.score}</strong>
-          <span>{GRAPHICS.scoreOf}</span>
-        </p>
-      </div>
-      <ul className="v4-glass-reasons">
+    <div className="v4-slip" aria-hidden="true">
+      <p className="v4-slip-score">
+        <strong>{GRAPHICS.score}</strong>
+        <span>{GRAPHICS.scoreOf}</span>
+      </p>
+      <ul className="v4-slip-lines">
         {GRAPHICS.scoreReasons.map((t, i) => (
-          <li key={t} style={{ '--i': i }}>
-            {t}
+          <li key={t} className={i === marked ? 'is-marked' : undefined}>
+            <span className="v4-marked">
+              {t}
+              {i === marked && (
+                <svg className="v4-pen" viewBox="0 0 200 56" preserveAspectRatio="none">
+                  <path pathLength="1" d="M14 30C16 12 80 5 130 7c44 2 64 12 62 24-2 14-56 20-110 18C36 47 6 40 12 24 16 14 30 10 44 9" />
+                </svg>
+              )}
+            </span>
           </li>
         ))}
       </ul>
+      <p className="v4-slip-note">{GRAPHICS.sameMistake}</p>
     </div>
-  );
-}
-
-/** The examiner's red pen: a circle drawn round "same mistake". */
-function PenNote() {
-  return (
-    <div className="v4-pen v4-layer" style={{ '--depth': 34 }} aria-hidden="true">
-      <svg viewBox="0 0 220 90" className="v4-pen-svg">
-        <path d="M18 52c4-28 64-40 112-36 50 4 80 18 74 38-6 22-70 30-122 26C40 76 10 66 22 40" />
-      </svg>
-      <span>{GRAPHICS.sameMistake}</span>
-    </div>
-  );
-}
-
-export function StatRow() {
-  return (
-    <ul className="v4-stats">
-      {STATS.map((s) => (
-        <li key={s.label}>
-          <p className="v4-stat-num">
-            <span data-countup={s.value} data-decimals={s.decimals}>
-              {fmt(s.value, s.decimals)}
-            </span>
-            {s.suffix && <span className="v4-stat-suffix">{s.suffix}</span>}
-          </p>
-          <p className="v4-stat-label">
-            {s.label}
-            <SampleTag show={s.sample} />
-          </p>
-        </li>
-      ))}
-    </ul>
   );
 }
 
 /**
- * Hero: light and airy. Copy on the left; on the right a still photo collage
- * (one large photo, two student faces, the 46/100 score card, the red-pen
- * note and the offer chip) that settles in on load and drifts with the
- * pointer on desktop (HeroFx). The headline rises in word by word (CSS, so
- * it never waits for a script).
+ * Hero: the headline and the offer on the left; on the right a real photo
+ * from HIM LIFE SCHOOL (Himakanth holding up a marked paper) with the score
+ * slip on it. No collage, no stats.
  */
 export default function Hero({ cfg }) {
   return (
-    <section aria-labelledby="hero-title" className="v4-hero" data-hero>
-      <HeroFx />
-      <div className="v4-hero-glow" aria-hidden="true" />
+    <section aria-labelledby="hero-title" className="v4-hero">
       <div className="v4-wrap v4-hero-grid">
         <div className="v4-hero-copy">
-          <p className="v4-eyebrow">
-            <span className="v4-live-dot" aria-hidden="true" />
-            {HERO.eyebrow}
-          </p>
-          <Heading as="h1" id="hero-title" className="v4-h1" text={HERO.h1} accent="exactly like your last one." split />
+          <p className="v4-eyebrow">{HERO.eyebrow}</p>
+          <h1 id="hero-title" className="v4-h1">
+            {HERO.h1}
+          </h1>
           <p className="v4-hero-sub">{HERO.sub}</p>
 
           <div className="v4-offer">
@@ -123,12 +65,9 @@ export default function Hero({ cfg }) {
             </p>
           </div>
 
-          <div className="v4-hero-actions">
-            <BookButton id="hero-cta" calendlyUrl={cfg.calendlyUrl} location="hero" className="v4-btn">
-              {CTA_LABEL}
-              <Arrow />
-            </BookButton>
-          </div>
+          <BookButton id="hero-cta" calendlyUrl={cfg.calendlyUrl} location="hero" className="v4-btn v4-hero-btn">
+            {CTA_LABEL}
+          </BookButton>
           <p className="v4-micro">
             {withN(HERO.microBefore, cfg.callsPerWeek)}{' '}
             <WhatsAppLink location="hero" className="v4-wa-inline">
@@ -138,22 +77,12 @@ export default function Hero({ cfg }) {
           </p>
         </div>
 
-        <div className="v4-stage">
-          <div className="v4-frame v4-layer" style={{ '--depth': 10 }}>
-            <Photo name="h-main" kind="tall" alt={PHOTO_ALT.hero} priority sizes="(min-width: 1024px) 400px, 70vw" />
+        <div className="v4-hero-media">
+          <div className="v4-hero-photo">
+            <Photo name="hls-mentor-paper" alt={PHOTO_ALT.hero} priority sizes="(min-width: 1024px) 540px, 92vw" />
           </div>
-          <div className="v4-face v4-face-a v4-layer" style={{ '--depth': 30 }} aria-hidden="true">
-            <Photo name="p-7" kind="portrait" sizes="120px" />
-          </div>
-          <div className="v4-face v4-face-b v4-layer" style={{ '--depth': 26 }} aria-hidden="true">
-            <Photo name="p-9" kind="portrait" sizes="120px" />
-          </div>
-          <ScoreGlass />
-          <PenNote />
+          <ScoreSlip />
         </div>
-      </div>
-      <div className="v4-wrap">
-        <StatRow />
       </div>
     </section>
   );

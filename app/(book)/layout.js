@@ -17,10 +17,10 @@ const fraunces = Fraunces({
   display: 'swap',
 });
 
-// /sip v3 headings.
+// /sip: the page's one family (DESIGN.md §4): 400 body, 600 labels, 800 headings.
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['600', '700'],
+  weight: ['400', '600', '800'],
   variable: '--font-jakarta',
   display: 'swap',
 });

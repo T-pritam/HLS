@@ -1,6 +1,8 @@
 /**
  * Brand lockups from public/book (built by scripts/build-book-assets.mjs).
- * Light lockup on light backgrounds, dark lockup on dark ones.
+ * Named after the source files, which are named by their lettering:
+ * tone="dark" has dark lettering (use it on white), tone="light" has silver
+ * lettering (use it on navy).
  */
 const LOCKUPS = {
   light: { name: 'logo-light', w: 140, h: 71 },

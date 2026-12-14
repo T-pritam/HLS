@@ -1,5 +1,6 @@
 /**
- * Browser checks for /sip v4 (Playwright). Run against a production build:
+ * Browser checks for /sip (Playwright), including the DESIGN.md rules that
+ * can be measured. Run against a production build:
  *
  *   npx next build && npx next start -p 3311
  *   BASE_URL=http://localhost:3311 node scripts/sip-v4-check.mjs
@@ -34,7 +35,7 @@ for (const width of [360, 390]) {
     sw: document.documentElement.scrollWidth,
     iw: window.innerWidth,
     dock: document.querySelector('.v4-dock').classList.contains('is-shown'),
-    wide: [...document.querySelectorAll('main .v4-ticket, main .v4-takeaway, main .v4-reviews, main .v4-stage, main .v4-glass, main .v4-pen, main .v4-face')]
+    wide: [...document.querySelectorAll('main .v4-ticket, main .v4-reviews, main .v4-slip, main .v4-hero-photo, main .v4-split-photo, main .v4-know-photo, main .v4-price')]
       .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
       .map((el) => el.className),
   }));
@@ -49,36 +50,59 @@ for (const width of [360, 390]) {
   await page.close();
 }
 
-// 2. Desktop: links, the checklist, word spacing, quotes, and the scroll effects.
+// 2. Desktop: links, the checklist, the steps, the reviews, and DESIGN.md's rules.
 {
-  // Tall enough that the hero stats are on screen at load.
   const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
   await page.goto(`${BASE}/sip`, { waitUntil: 'networkidle' });
   const hrefs = await page.$$eval('[data-cta]', (els) => els.map((e) => e.getAttribute('href') || ''));
   check(hrefs.length >= 7 && hrefs.every((h) => /^https:\/\//.test(h)), `all ${hrefs.length} Book buttons have a link`);
 
-  // Headline words animate one by one but still read as words.
   const h1 = await page.locator('#hero-title').innerText();
-  check(/^If nothing changes, your next result will look exactly like your last one\.$/.test(h1.replace(/\s+/g, ' ').trim()), 'hero headline keeps its spaces', h1);
+  check(/^If nothing changes, your next result will look exactly like your last one\.$/.test(h1.replace(/\s+/g, ' ').trim()), 'hero headline reads as one sentence', h1);
 
-  // Hero stats already on screen never drop to 0 while motion loads.
-  const seen = new Set();
-  for (let i = 0; i < 20; i++) {
-    seen.add(await page.locator('[data-countup]').first().textContent());
-    await page.waitForTimeout(150);
-  }
-  check([...seen].every((t) => t === '30'), 'on-screen hero stat does not reset to 0', [...seen].join(' '));
+  // DESIGN.md §6: only the red pen moves by itself, once, and ends drawn.
+  await page.waitForTimeout(300);
+  const running = await page.evaluate(() =>
+    document.getAnimations().filter((a) => a.animationName).map((a) => `${a.effect.target.closest('svg')?.getAttribute('class') ?? a.effect.target.className}:${a.animationName}`),
+  );
+  check(running.length === 1 && running[0].startsWith('v4-pen:'), 'only the hero pen animates on load', running.join(', '));
+  await page.waitForTimeout(1500);
+  const pen = await page.$eval('.v4-pen path', (el) => getComputedStyle(el).strokeDashoffset);
+  check(parseFloat(pen) === 0, 'the pen circle ends fully drawn', pen);
+
+  // DESIGN.md §4: one family, no italic, no all-caps, one shadow on two objects, left-aligned headings.
+  const style = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('.v4 *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+    const fams = new Set(els.filter((e) => !e.closest('footer')).map((e) => getComputedStyle(e).fontFamily.split(',')[0].trim()));
+    const italic = els.filter((e) => getComputedStyle(e).fontStyle === 'italic').map((e) => e.textContent.slice(0, 30));
+    const caps = els.filter((e) => getComputedStyle(e).textTransform === 'uppercase').map((e) => e.textContent.slice(0, 30));
+    const shadows = [...document.querySelectorAll('.v4 *')].filter((e) => getComputedStyle(e).boxShadow !== 'none').map((e) => e.className);
+    const centred = [...document.querySelectorAll('main h1, main h2, main h3')].filter((e) => getComputedStyle(e).textAlign === 'center').map((e) => e.textContent);
+    const arrows = [...document.querySelectorAll('main a, main button')].filter((e) => /[→›»]/.test(e.textContent)).map((e) => e.textContent);
+    return { fams: [...fams], italic, caps, shadows, centred, arrows };
+  });
+  check(style.fams.length === 1 && /Jakarta/.test(style.fams[0]), 'one typeface on the page', style.fams.join(' | '));
+  check(style.italic.length === 0, 'no italic text', style.italic.join(' | '));
+  check(style.caps.length === 0, 'no all-caps labels', style.caps.join(' | '));
+  check(style.shadows.every((c) => /v4-ticket|v4-dock-inner/.test(c)), 'shadows only on the ticket and the dock', style.shadows.join(', '));
+  check(style.centred.length === 0, 'headings are left-aligned', style.centred.join(' | '));
+  check(style.arrows.length === 0, 'no arrows on buttons', style.arrows.join(' | '));
+
+  // DESIGN.md §7: only HIM LIFE SCHOOL's own photos.
+  const imgs = await page.$$eval('main img', (els) => els.map((e) => e.getAttribute('src')));
+  check(imgs.length > 0 && imgs.every((s) => /^\/book\/sip\/(hls-|himakanth-)/.test(s)), 'every photo is an HLS photo', imgs.join(', '));
 
   // Checklist: tick two lines, the counter says 2.
-  await page.locator('.v4-card').nth(0).click();
-  await page.locator('.v4-card').nth(2).click();
+  await page.locator('.v4-tick').nth(0).click();
+  await page.locator('.v4-tick').nth(2).click();
   const count = await page.locator('.v4-check-count strong').textContent();
-  check(count === '2', 'ticking two face cards shows 2', count);
+  const pressed = await page.locator('.v4-tick[aria-pressed="true"]').count();
+  check(count === '2' && pressed === 2, 'ticking two lines shows 2', `${count}, ${pressed} pressed`);
 
   // The EMT steps light up once the line has filled.
   await page.locator('.v4-steps').scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 500));
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(800);
   const lit = await page.locator('.v4-step.is-lit').count();
   check(lit === 4, 'all four EMT steps light up after scrolling past', String(lit));
 
@@ -91,19 +115,9 @@ for (const width of [360, 390]) {
   const movedLeft = await page.$eval('.v4-review-row', (el) => el.scrollLeft);
   check(back && movedLeft > startLeft + 100, 'the stories arrow moves the review row along', `${startLeft} -> ${movedLeft}`);
 
-  // The old price gets struck through once it scrolls into view.
-  await page.locator('#s5').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(2200);
-  const strike = await page.$eval('[data-strike]', (el) => getComputedStyle(el).getPropertyValue('--strike').trim());
-  check(Number(strike) === 1, 'the ₹10,000 strike-through draws in', strike);
-
-  // Content below the fold stays visible to assistive tech once motion has loaded.
+  // The final choice reads in full.
   const vis = await page.evaluate(() => getComputedStyle(document.querySelector('#s7 .v4-fork-new')).visibility);
-  check(vis === 'visible', 'below-the-fold content is not visibility:hidden', vis);
-  await page.locator('#s7 .v4-fork').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(1500);
-  const inlineOpacity = await page.$eval('#s7 .v4-fork-same', (el) => el.style.opacity);
-  check(inlineOpacity === '', 'revealed cards keep no inline opacity (CSS hover fades still work)', inlineOpacity);
+  check(vis === 'visible', 'the closing choice is visible', vis);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/v4-1440.png`, fullPage: true });
   await page.close();
 }
@@ -121,15 +135,17 @@ for (const width of [360, 390]) {
   await ctx.close();
 }
 
-// 4. Reduced motion: no entrance animations, no autoplaying stories.
+// 4. Reduced motion: nothing moves; the pen circle is simply drawn; every EMT step shows lit.
 {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(`${BASE}/sip`, { waitUntil: 'networkidle' });
-  const names = await page.$$eval('.v4-h1 .v4-w > span, .v4-frame, .v4-glass, .v4-face', (els) => els.map((e) => getComputedStyle(e).animationName));
-  check(names.every((n) => n === 'none'), 'hero animations off under reduced motion', [...new Set(names)].join(','));
+  const pen = await page.$eval('.v4-pen path', (el) => ({ name: getComputedStyle(el).animationName, off: getComputedStyle(el).strokeDashoffset }));
+  check(pen.name === 'none' && parseFloat(pen.off) === 0, 'pen circle drawn with no animation under reduced motion', `${pen.name} ${pen.off}`);
+  const lit = await page.$eval('.v4-steps', (el) => el.hasAttribute('style'));
+  check(!lit, 'EMT steps are not scroll-driven under reduced motion');
   await page.locator('.v4-reviews').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(1500);
   const left = await page.$eval('.v4-review-row', (el) => el.scrollLeft);
   check(left === 0, 'stories never move on their own', String(left));
   await ctx.close();
@@ -175,5 +191,5 @@ for (const width of [360, 390]) {
 }
 
 await browser.close();
-console.log(failures ? `\n${failures} check(s) failed` : '\nAll /sip v4 checks passed.');
+console.log(failures ? `\n${failures} check(s) failed` : '\nAll /sip checks passed.');
 process.exit(failures ? 1 : 0);

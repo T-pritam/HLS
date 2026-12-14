@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Photo, SampleTag } from './ui';
-import { RATING, TESTIMONIALS } from '@/lib/book/sip-extras.mjs';
+import { SampleTag } from './ui';
+import { RATING, TESTIMONIALS, initials } from '@/lib/book/sip-extras.mjs';
 
 function Stars({ size = 16 }) {
   return (
@@ -33,7 +33,8 @@ function Chevron({ back = false }) {
 
 /**
  * Student stories as review cards in a row the visitor swipes (native
- * scroll, snapping card by card). Arrows move one card and grey out at
+ * scroll, snapping card by card). Each card: the words, the name and the
+ * result, with initials in place of a photo. Arrows move one card and grey out at
  * either end. Nothing moves on its own, and every card is in the page, so it
  * works the same without JavaScript.
  */
@@ -62,15 +63,17 @@ export default function Quotes() {
   };
 
   return (
-    <div className="v4-reviews" data-reveal>
+    <div className="v4-reviews">
       <div className="v4-reviews-top">
-        <p className="v4-rating">
-          <Stars />
-          <strong>{RATING.value}</strong>
-          <span>{RATING.label}</span>
-          <span className="v4-rating-count">{RATING.count}</span>
-          <SampleTag show={RATING.sample} />
-        </p>
+        <div className="v4-rating">
+          <p className="v4-rating-main">
+            <Stars />
+            <strong>{RATING.value}</strong>
+            <span>{RATING.label}</span>
+            <SampleTag show={RATING.sample} />
+          </p>
+          <p className="v4-rating-count">{RATING.count}</p>
+        </div>
         <div className="v4-reviews-nav">
           <button type="button" className="v4-round" aria-label="Previous stories" disabled={edge.start} onClick={() => move(-1)}>
             <Chevron back />
@@ -84,11 +87,11 @@ export default function Quotes() {
         {TESTIMONIALS.map((t) => (
           <li key={t.name} className="v4-review">
             <figure>
-              <Stars size={14} />
               <blockquote className="v4-review-text">{t.quote}</blockquote>
               <figcaption className="v4-review-who">
-                <span className="v4-review-face">
-                  <Photo name={t.photo} kind="portrait" sizes="48px" />
+                {/* Initials until a real photo (with consent) arrives: no stock faces next to names. */}
+                <span className="v4-review-face" aria-hidden="true">
+                  {initials(t.name)}
                 </span>
                 <span className="v4-review-id">
                   <strong>{t.name}</strong>

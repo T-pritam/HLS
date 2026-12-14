@@ -38,7 +38,7 @@ export default function SiteHeader({ cfg }) {
       <div className="v4-wrap v4-header-row">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the home page is a separate root layout: a full load is intended */}
         <a href="/" className="v4-header-logo" aria-label="HIM LIFE SCHOOL">
-          <Logo tone="light" priority className="block w-[96px] sm:w-[112px] [&_img]:w-full" />
+          <Logo tone="dark" priority className="block w-[96px] sm:w-[112px] [&_img]:w-full" />
         </a>
         <nav aria-label="On this page" className="v4-nav">
           {NAV.map((n) => (

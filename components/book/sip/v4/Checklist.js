@@ -1,17 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Photo } from './ui';
 import { TICKS } from '@/lib/book/sip-extras.mjs';
 
-// Sample student faces (placeholders until the client sends real photos).
-const FACES = ['p-12', 'p-4', 'p-11', 'p-3', 'p-1'];
-
 /**
- * S1's "You'll recognise some of these" as tappable cards in a two-column
- * grid, each with a student's face and its number. Tapping a card ticks it;
- * the meter underneath fills ("3 of 5 sound like you"). Visual only:
- * nothing is stored or sent.
+ * S1's "You'll recognise some of these" as a list of lines the reader taps.
+ * A tick draws in on each tapped line and the count below says how many fit
+ * ("3 of 5 sound like you"). Visual only: nothing is stored or sent.
  */
 export default function Checklist({ items }) {
   const [ticked, setTicked] = useState(() => new Set());
@@ -25,38 +20,26 @@ export default function Checklist({ items }) {
 
   return (
     <div className="v4-check">
-      <ul className="v4-cards">
-        {items.map((t, i) => {
-          const on = ticked.has(i);
-          return (
-            <li key={t} data-reveal>
-              <button type="button" aria-pressed={on} onClick={() => toggle(i)} className="v4-card">
-                <span className="v4-card-face" aria-hidden="true">
-                  <Photo name={FACES[i % FACES.length]} kind="portrait" sizes="64px" />
-                  <span className="v4-card-n">{String(i + 1).padStart(2, '0')}</span>
-                </span>
-                <span className="v4-card-text">{t}</span>
-                <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" className="v4-check-box">
-                  <circle cx="15" cy="15" r="13" />
-                  <path d="M9 15.5l4 4 8.5-9" pathLength="1" />
-                </svg>
-              </button>
-            </li>
-          );
-        })}
+      <ul className="v4-ticks">
+        {items.map((t, i) => (
+          <li key={t}>
+            <button type="button" aria-pressed={ticked.has(i)} onClick={() => toggle(i)} className="v4-tick">
+              <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" className="v4-tick-box">
+                <rect x="1" y="1" width="24" height="24" rx="6" />
+                <path d="M7 13.5l4 4 8-9" pathLength="1" />
+              </svg>
+              <span>{t}</span>
+            </button>
+          </li>
+        ))}
       </ul>
-      <div className="v4-check-foot">
-        <div className="v4-check-meter" aria-hidden="true">
-          <span style={{ transform: `scaleX(${ticked.size / items.length})` }} />
-        </div>
-        <p className={`v4-check-count ${ticked.size ? 'is-on' : ''}`} aria-live="polite">
-          {ticked.size > 0 && (
-            <>
-              <strong>{ticked.size}</strong> {TICKS.suffix}
-            </>
-          )}
-        </p>
-      </div>
+      <p className="v4-check-count" aria-live="polite">
+        {ticked.size > 0 && (
+          <>
+            <strong>{ticked.size}</strong> {TICKS.suffix}
+          </>
+        )}
+      </p>
     </div>
   );
 }

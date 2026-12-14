@@ -17,7 +17,7 @@ export default function Footer({ cfg, wide = false }) {
       {/* Extra bottom space so the sticky bar never covers the footer. */}
       {/* On /sip (wide), desktop gets one row: logo, links, small print. */}
       <div className={wide ? 'sip-wide pb-28 pt-12 lg:flex lg:items-center lg:gap-12 lg:py-9' : 'sip-col pb-28 pt-12'}>
-        <Logo tone="dark" className="block w-[120px] flex-none [&_img]:w-full" />
+        <Logo tone="light" className="block w-[120px] flex-none [&_img]:w-full" />
         <ul className={wide ? 'mt-6 space-y-1 lg:mt-0 lg:flex lg:flex-1 lg:gap-8 lg:space-y-0' : 'mt-6 space-y-1'}>
           <li>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener" className={link}>
