@@ -21,8 +21,12 @@ import { useEffect } from 'react';
  *   data-ring   a progress ring             data-stamp the stamp that lands
  *   data-count  a number that counts up     data-bar   a bar that grows
  *   data-spin   keeps turning while on screen (CSS, class .is-running)
- *   data-reveal   (v3) rises and fades in when it scrolls into view
- *   data-countup  (v3) a number that counts up from 0 (data-decimals)
+ *   data-reveal   rises and fades in when it scrolls into view
+ *   data-countup  a number that counts up from 0 (data-decimals)
+ *   data-scrub    its words (.v4-w) light up one by one with the scroll
+ *   data-fill     a step line that fills with the scroll (--fill, .is-lit steps)
+ *   data-parallax-img  the photo inside drifts against its frame
+ *   data-strike   the strike-through draws across (--strike)
  */
 export default function Motion() {
   useEffect(() => {
@@ -37,6 +41,7 @@ export default function Motion() {
 
     let cancelled = false;
     let ctx;
+    let stopReveal;
     const start = async () => {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
       if (cancelled) return;
@@ -47,7 +52,11 @@ export default function Motion() {
           build(gsap, el);
         });
         document.querySelectorAll('[data-loop]').forEach((el) => loop(gsap, el));
-        reveal(gsap, ScrollTrigger);
+        stopReveal = reveal(gsap, ScrollTrigger);
+        document.querySelectorAll('[data-scrub]').forEach((el) => scrubWords(gsap, el));
+        document.querySelectorAll('[data-fill]').forEach((el) => fillSteps(gsap, el));
+        document.querySelectorAll('[data-parallax-img]').forEach((el) => driftImage(gsap, el));
+        document.querySelectorAll('[data-strike]').forEach((el) => strike(gsap, el));
         // Numbers already on screen keep their value (no flash to 0).
         document.querySelectorAll('[data-countup]').forEach((el) => below(el) && countUp(gsap, el));
         document.querySelectorAll('[data-parallax]').forEach((el) => {
@@ -68,6 +77,7 @@ export default function Motion() {
       cancelled = true;
       cancelIdle(handle);
       io.disconnect();
+      stopReveal?.();
       ctx?.revert();
     };
   }, []);
@@ -81,24 +91,87 @@ const below = (el) => el.getBoundingClientRect().top > window.innerHeight * 0.92
  * Sections and cards rise in, in small batches, as they reach the screen.
  * Opacity only (not visibility), so screen readers and the Tab key still
  * reach everything below the fold; the transform is removed afterwards so
- * CSS transforms (hover nudges) work again.
+ * CSS transforms (hover nudges) work again. Returns a function that removes
+ * its focus listener.
  */
 function reveal(gsap, ScrollTrigger) {
   const els = [...document.querySelectorAll('[data-reveal]')].filter(below);
-  if (!els.length) return;
+  if (!els.length) return undefined;
   gsap.set(els, { opacity: 0, y: 28 });
   // Tabbing onto something not yet revealed shows it at once.
   const show = (e) => {
     const el = e.target.closest('[data-reveal]');
-    if (el && els.includes(el)) gsap.to(el, { opacity: 1, y: 0, duration: 0.3, clearProps: 'transform', overwrite: true });
+    if (el && els.includes(el)) gsap.to(el, { opacity: 1, y: 0, duration: 0.3, clearProps: 'transform,opacity', overwrite: true });
   };
   document.addEventListener('focusin', show);
+  const stop = () => document.removeEventListener('focusin', show);
   ScrollTrigger.batch(els, {
     start: 'top 88%',
     once: true,
     onEnter: (batch) =>
-      gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true, clearProps: 'transform' }),
+      gsap.to(batch, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, overwrite: true, clearProps: 'transform,opacity' }),
   });
+  return stop;
+}
+
+/** The quote's words go from dim to full as it travels up the screen. */
+function scrubWords(gsap, el) {
+  const words = el.querySelectorAll('.v4-w');
+  if (!words.length || !below(el)) return;
+  gsap.fromTo(
+    words,
+    { opacity: 0.16 },
+    {
+      opacity: 1,
+      ease: 'none',
+      stagger: 0.12,
+      scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 40%', scrub: 0.4 },
+    },
+  );
+}
+
+/** The step line fills as the steps pass; each step lights up when the fill reaches it. */
+function fillSteps(gsap, el) {
+  const steps = [...el.querySelectorAll('[data-step]')];
+  const last = Math.max(1, steps.length - 1);
+  const state = { p: 0 };
+  const paint = () => {
+    el.style.setProperty('--fill', state.p.toFixed(3));
+    steps.forEach((s, i) => s.classList.toggle('is-lit', state.p >= i / last - 0.02));
+  };
+  if (!below(el)) {
+    state.p = 1;
+    paint();
+    return;
+  }
+  paint();
+  gsap.to(state, {
+    p: 1,
+    ease: 'none',
+    onUpdate: paint,
+    scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 50%', scrub: 0.5 },
+  });
+}
+
+/** The photo moves a little slower than its frame. */
+function driftImage(gsap, el) {
+  const img = el.querySelector('img');
+  if (!img) return;
+  gsap.fromTo(
+    img,
+    { yPercent: -6 },
+    { yPercent: 6, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } },
+  );
+}
+
+/** Draws the strike-through across the old price, once. */
+function strike(gsap, el) {
+  if (!below(el)) return;
+  gsap.fromTo(
+    el,
+    { '--strike': 0 },
+    { '--strike': 1, duration: 0.8, ease: 'power2.inOut', delay: 0.35, scrollTrigger: { trigger: el, start: 'top 80%', once: true } },
+  );
 }
 
 /** Counts a number up from 0 once, when it comes into view. Keeps Indian digit grouping. */

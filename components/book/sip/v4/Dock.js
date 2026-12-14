@@ -4,18 +4,16 @@ import { useEffect, useState } from 'react';
 import BookButton from '../BookButton';
 import WhatsAppLink from '../WhatsAppLink';
 import { WhatsAppGlyph } from '../icons';
-import { STICKY_LABEL, WHATSAPP_DISPLAY } from '@/lib/book/script';
+import { HERO, STICKY_LABEL, WHATSAPP_DISPLAY } from '@/lib/book/script';
 
 /**
- * Floating buttons, bottom left (Book) and bottom right (WhatsApp). They
- * appear once the hero's button has scrolled out of view and go away when
- * the final panel (S7) reaches the screen. The Book pill also steps aside
- * while a section's own Book button is on screen, so the same button never
- * shows twice. On wide screens the header carries Book, so only WhatsApp floats.
+ * Phones only (the header carries Book from 640px up): one centred dock with
+ * the offer, Book and WhatsApp. It appears once the hero's button has
+ * scrolled away and leaves when the closing section's button is on screen.
+ * It also steps aside while a section's own Book button is on screen.
  */
-export default function FloatingCtas({ calendlyUrl, heroCtaId = 'hero-cta', finalCtaId = 'final-cta' }) {
+export default function Dock({ calendlyUrl, heroCtaId = 'hero-cta', finalCtaId = 'final-cta' }) {
   const [show, setShow] = useState(false);
-  const [bookShow, setBookShow] = useState(false);
 
   useEffect(() => {
     const hero = document.getElementById(heroCtaId);
@@ -31,8 +29,7 @@ export default function FloatingCtas({ calendlyUrl, heroCtaId = 'hero-cta', fina
         const r = el.getBoundingClientRect();
         return r.bottom > 0 && r.top < window.innerHeight;
       });
-      setShow(pastHero && !reachedEnd);
-      setBookShow(pastHero && !reachedEnd && !inlineOnScreen);
+      setShow(pastHero && !reachedEnd && !inlineOnScreen);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -47,16 +44,16 @@ export default function FloatingCtas({ calendlyUrl, heroCtaId = 'hero-cta', fina
     };
   }, [heroCtaId, finalCtaId]);
 
+  const tab = show ? 0 : -1;
   return (
-    <div className="v3-float" data-sticky={show ? 'shown' : 'hidden'}>
-      <div className={`v3-float-book ${bookShow ? 'is-shown' : ''}`} aria-hidden={!bookShow}>
-        <BookButton calendlyUrl={calendlyUrl} location="sticky" className="v3-btn v3-float-btn" tabIndex={bookShow ? 0 : -1}>
+    <div className={`v4-dock ${show ? 'is-shown' : ''}`} aria-hidden={!show} data-sticky={show ? 'shown' : 'hidden'}>
+      <div className="v4-dock-inner">
+        <p className="v4-dock-note">{HERO.offerNote}</p>
+        <BookButton calendlyUrl={calendlyUrl} location="sticky" className="v4-btn v4-dock-book" tabIndex={tab}>
           {STICKY_LABEL}
         </BookButton>
-      </div>
-      <div className={`v3-float-wa ${show ? 'is-shown' : ''}`} aria-hidden={!show}>
-        <WhatsAppLink location="sticky" label={`WhatsApp ${WHATSAPP_DISPLAY}`} tabIndex={show ? 0 : -1} className="v3-float-wabtn">
-          <WhatsAppGlyph size={26} />
+        <WhatsAppLink location="sticky" label={`WhatsApp ${WHATSAPP_DISPLAY}`} tabIndex={tab} className="v4-dock-wa">
+          <WhatsAppGlyph size={24} />
         </WhatsAppLink>
       </div>
     </div>

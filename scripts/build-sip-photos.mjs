@@ -32,10 +32,14 @@ const SCENES = {
   's-mentor2': 4308091,
   's-group': 4622108,
   's-library': 16504587,
-  's-pressure': 7129655,
   's-writing': 6958537,
   's-grads': 35487173,
   's-night': 4384147,
+  's-think': 7129033,
+};
+// Tall (4:5) crops for the hero card.
+const TALL = {
+  'h-main': 16504585,
 };
 
 async function fetchPexels(id) {
@@ -65,6 +69,10 @@ for (const [name, id] of Object.entries(PORTRAITS)) {
 for (const [name, id] of Object.entries(SCENES)) {
   await write(await fetchPexels(id), name, [400, 800], 3 / 4);
   console.log('scene', name);
+}
+for (const [name, id] of Object.entries(TALL)) {
+  await write(await fetchPexels(id), name, [480, 960], 5 / 4);
+  console.log('tall', name);
 }
 // The one real photo we have.
 const him = new URL('../public/himakanth.jpg', import.meta.url).pathname;

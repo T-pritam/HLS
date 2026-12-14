@@ -20,7 +20,8 @@ Free Pexels photos (Pexels licence: free for commercial use, no attribution requ
 | `public/book/sip/s-mentor2-*` | https://www.pexels.com/photo/4308091/ |
 | `public/book/sip/s-group-*` | https://www.pexels.com/photo/4622108/ |
 | `public/book/sip/s-library-*` | https://www.pexels.com/photo/16504587/ |
-| `public/book/sip/s-pressure-*` | https://www.pexels.com/photo/7129655/ |
+| `public/book/sip/s-think-*` | https://www.pexels.com/photo/7129033/ |
+| `public/book/sip/h-main-*` (hero) | https://www.pexels.com/photo/16504585/ |
 | `public/book/sip/s-writing-*` | https://www.pexels.com/photo/6958537/ |
 | `public/book/sip/s-grads-*` | https://www.pexels.com/photo/35487173/ |
 | `public/book/sip/s-night-*` | https://www.pexels.com/photo/4384147/ |
