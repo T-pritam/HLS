@@ -50,7 +50,8 @@ async function fetchPexels(id) {
 }
 
 // Where the attention crop misses the person, pin the crop instead.
-const POSITION = { 'p-3': 'centre', 'p-8': 'centre' };
+// Himakanth sits right of centre in a square photo: anchor the crop right.
+const POSITION = { 'p-3': 'centre', 'p-8': 'centre', himakanth: 'right' };
 
 async function write(buf, name, widths, ratio) {
   for (const w of widths) {
@@ -77,6 +78,6 @@ for (const [name, id] of Object.entries(TALL)) {
 // The one real photo we have.
 const him = new URL('../public/himakanth.jpg', import.meta.url).pathname;
 if (existsSync(him)) {
-  await write(readFileSync(him), 'himakanth', [240, 400], 4 / 3);
+  await write(readFileSync(him), 'himakanth', [320, 640], 5 / 4);
   console.log('portrait himakanth');
 }

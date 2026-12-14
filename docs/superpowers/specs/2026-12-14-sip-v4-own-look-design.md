@@ -42,3 +42,19 @@ student thinking at a library table, New Delhi), S1 `s-think` (7129033), S2
 `s-writing` (hands writing notes), S3 `s-mentor` (a mentor and a student at a
 table). `s-pressure` removed. Rejected: an OMR-sheet close-up (CA papers are
 written answers) and a red-pen close-up (a child's notebook).
+
+## Update: the v3 + v4 mix (same day)
+
+Irfan: v3 felt more interactive but read as a replica; v4 alone looked too
+plain. Choices made: light hero (like v3) and bring back face cards in S1,
+the dark card grid in S2, several review cards at once, and light, airy
+sections with centred headings.
+
+- Hero: light with a dot grid; a still collage (main photo, two student
+  faces, score card, red-pen note) that settles in and drifts with the
+  pointer. Still no scrolling photo columns.
+- S1: face cards in a two-column grid (numbered, tick, meter), no zig-zag.
+- S2: dark card grid; the two big quotes still light up word by word.
+- S4 stories: a swipeable row of review cards with arrows; nothing moves on
+  its own (no marquee).
+- Himakanth photo recropped to 4:5 anchored right, so he is fully in frame.

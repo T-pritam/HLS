@@ -92,9 +92,11 @@ export function StatRow() {
 }
 
 /**
- * Hero: navy, one real photo in a frame, a glass score card and a red-pen
- * note layered on it. The headline rises in word by word (CSS, so it never
- * waits for a script); on desktop the layers follow the pointer (HeroFx).
+ * Hero: light and airy. Copy on the left; on the right a still photo collage
+ * (one large photo, two student faces, the 46/100 score card, the red-pen
+ * note and the offer chip) that settles in on load and drifts with the
+ * pointer on desktop (HeroFx). The headline rises in word by word (CSS, so
+ * it never waits for a script).
  */
 export default function Hero({ cfg }) {
   return (
@@ -122,7 +124,7 @@ export default function Hero({ cfg }) {
           </div>
 
           <div className="v4-hero-actions">
-            <BookButton id="hero-cta" calendlyUrl={cfg.calendlyUrl} location="hero" className="v4-btn v4-btn-light">
+            <BookButton id="hero-cta" calendlyUrl={cfg.calendlyUrl} location="hero" className="v4-btn">
               {CTA_LABEL}
               <Arrow />
             </BookButton>
@@ -138,7 +140,13 @@ export default function Hero({ cfg }) {
 
         <div className="v4-stage">
           <div className="v4-frame v4-layer" style={{ '--depth': 10 }}>
-            <Photo name="h-main" kind="tall" alt={PHOTO_ALT.hero} priority sizes="(min-width: 1024px) 460px, 88vw" />
+            <Photo name="h-main" kind="tall" alt={PHOTO_ALT.hero} priority sizes="(min-width: 1024px) 400px, 70vw" />
+          </div>
+          <div className="v4-face v4-face-a v4-layer" style={{ '--depth': 30 }} aria-hidden="true">
+            <Photo name="p-7" kind="portrait" sizes="120px" />
+          </div>
+          <div className="v4-face v4-face-b v4-layer" style={{ '--depth': 26 }} aria-hidden="true">
+            <Photo name="p-9" kind="portrait" sizes="120px" />
           </div>
           <ScoreGlass />
           <PenNote />

@@ -73,6 +73,7 @@ const KINDS = {
   portrait: { w: [240, 400], ratio: 4 / 3 },
   scene: { w: [400, 800], ratio: 3 / 4 },
   tall: { w: [480, 960], ratio: 5 / 4 },
+  him: { w: [320, 640], ratio: 5 / 4 },
 };
 
 /**

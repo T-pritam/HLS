@@ -9,8 +9,8 @@ import { STICKY_LABEL, WHATSAPP_DISPLAY } from '@/lib/book/script';
 import { NAV } from '@/lib/book/sip-extras.mjs';
 
 /**
- * Sticky header. Clear over the navy hero (light logo and links), solid white
- * once the page scrolls. Logo links home; in-page links on wide screens;
+ * Sticky header. Clear over the light hero, solid white with a hairline once
+ * the page scrolls. Logo links home; in-page links on wide screens;
  * WhatsApp; a small Book button from tablet width up (phones get the dock).
  */
 export default function SiteHeader({ cfg }) {
@@ -38,8 +38,7 @@ export default function SiteHeader({ cfg }) {
       <div className="v4-wrap v4-header-row">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the home page is a separate root layout: a full load is intended */}
         <a href="/" className="v4-header-logo" aria-label="HIM LIFE SCHOOL">
-          <Logo tone="dark" priority className="v4-logo-dark block w-[96px] sm:w-[112px] [&_img]:w-full" />
-          <Logo tone="light" className="v4-logo-light block w-[96px] sm:w-[112px] [&_img]:w-full" />
+          <Logo tone="light" priority className="block w-[96px] sm:w-[112px] [&_img]:w-full" />
         </a>
         <nav aria-label="On this page" className="v4-nav">
           {NAV.map((n) => (

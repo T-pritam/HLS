@@ -34,7 +34,7 @@ for (const width of [360, 390]) {
     sw: document.documentElement.scrollWidth,
     iw: window.innerWidth,
     dock: document.querySelector('.v4-dock').classList.contains('is-shown'),
-    wide: [...document.querySelectorAll('main .v4-ticket, main .v4-takeaway, main .v4-quotes, main .v4-stage, main .v4-glass, main .v4-pen')]
+    wide: [...document.querySelectorAll('main .v4-ticket, main .v4-takeaway, main .v4-reviews, main .v4-stage, main .v4-glass, main .v4-pen, main .v4-face')]
       .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
       .map((el) => el.className),
   }));
@@ -70,10 +70,10 @@ for (const width of [360, 390]) {
   check([...seen].every((t) => t === '30'), 'on-screen hero stat does not reset to 0', [...seen].join(' '));
 
   // Checklist: tick two lines, the counter says 2.
-  await page.locator('.v4-check-row').nth(0).click();
-  await page.locator('.v4-check-row').nth(2).click();
+  await page.locator('.v4-card').nth(0).click();
+  await page.locator('.v4-card').nth(2).click();
   const count = await page.locator('.v4-check-count strong').textContent();
-  check(count === '2', 'ticking two checklist lines shows 2', count);
+  check(count === '2', 'ticking two face cards shows 2', count);
 
   // The EMT steps light up once the line has filled.
   await page.locator('.v4-steps').scrollIntoViewIfNeeded();
@@ -82,25 +82,14 @@ for (const width of [360, 390]) {
   const lit = await page.locator('.v4-step.is-lit').count();
   check(lit === 4, 'all four EMT steps light up after scrolling past', String(lit));
 
-  // Stories: one quote at a time; Next moves on.
-  await page.locator('.v4-quotes').scrollIntoViewIfNeeded();
-  const before = await page.locator('.v4-quote.is-active blockquote').textContent();
-  await page.getByRole('button', { name: 'Next story' }).click();
-  await page.waitForTimeout(300);
-  const after = await page.locator('.v4-quote.is-active blockquote').textContent();
-  const active = await page.locator('.v4-quote.is-active').count();
-  check(active === 1 && before !== after, 'Next story shows the next quote, one at a time');
-  const live = await page.locator('.v4-quote-stage').getAttribute('aria-live');
-  check(live === 'polite', 'a story changed by hand is announced to screen readers', String(live));
-  const pause = page.getByRole('button', { name: 'Pause stories' });
-  const hasPause = (await pause.count()) === 1;
-  if (hasPause) {
-    await pause.click();
-    await page.mouse.move(5, 5); // off the card, so hover no longer pauses it
-    await page.waitForTimeout(300);
-  }
-  const stillPlaying = await page.locator('.v4-quotes.is-playing').count();
-  check(hasPause && stillPlaying === 0, 'the Pause button stops the stories autoplay');
+  // Stories: a row of review cards; the arrow moves the row along.
+  await page.locator('.v4-reviews').scrollIntoViewIfNeeded();
+  const startLeft = await page.$eval('.v4-review-row', (el) => el.scrollLeft);
+  const back = await page.getByRole('button', { name: 'Previous stories' }).isDisabled();
+  await page.getByRole('button', { name: 'More stories' }).click();
+  await page.waitForTimeout(800);
+  const movedLeft = await page.$eval('.v4-review-row', (el) => el.scrollLeft);
+  check(back && movedLeft > startLeft + 100, 'the stories arrow moves the review row along', `${startLeft} -> ${movedLeft}`);
 
   // The old price gets struck through once it scrolls into view.
   await page.locator('#s5').scrollIntoViewIfNeeded();
@@ -127,9 +116,8 @@ for (const width of [360, 390]) {
   await page.waitForTimeout(1500);
   const hidden = await page.$$eval('main h1, main h2', (els) => els.filter((e) => Number(getComputedStyle(e).opacity) < 1 || e.getBoundingClientRect().height === 0).map((e) => e.textContent));
   check(hidden.length === 0, 'all titles visible without JavaScript', hidden.join(' | '));
-  const quotes = await page.$$eval('.v4-quote', (els) => els.filter((e) => getComputedStyle(e).visibility === 'visible' && Number(getComputedStyle(e).opacity) === 1).length);
-  const total = await page.locator('.v4-quote').count();
-  check(quotes === total, 'every student story is readable without JavaScript', `${quotes} of ${total}`);
+  const quotes = await page.$$eval('.v4-review', (els) => els.filter((e) => getComputedStyle(e).visibility === 'visible' && Number(getComputedStyle(e).opacity) === 1).length);
+  check(quotes === 6, 'every student story is readable without JavaScript', `${quotes} of 6`);
   await ctx.close();
 }
 
@@ -138,12 +126,12 @@ for (const width of [360, 390]) {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(`${BASE}/sip`, { waitUntil: 'networkidle' });
-  const names = await page.$$eval('.v4-h1 .v4-w > span, .v4-frame, .v4-glass', (els) => els.map((e) => getComputedStyle(e).animationName));
+  const names = await page.$$eval('.v4-h1 .v4-w > span, .v4-frame, .v4-glass, .v4-face', (els) => els.map((e) => getComputedStyle(e).animationName));
   check(names.every((n) => n === 'none'), 'hero animations off under reduced motion', [...new Set(names)].join(','));
-  await page.locator('.v4-quotes').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(600);
-  const playing = await page.locator('.v4-quotes.is-playing').count();
-  check(playing === 0, 'stories do not autoplay under reduced motion');
+  await page.locator('.v4-reviews').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  const left = await page.$eval('.v4-review-row', (el) => el.scrollLeft);
+  check(left === 0, 'stories never move on their own', String(left));
   await ctx.close();
 }
 
