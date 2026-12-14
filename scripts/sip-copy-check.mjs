@@ -14,6 +14,7 @@
  * from the environment or .env.local, as the page renders it.
  */
 import { existsSync, readFileSync } from 'node:fs';
+import { extraStrings } from '../lib/book/sip-extras.mjs';
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local');
 const BASE = process.env.BASE_URL ?? 'http://localhost:3311';
@@ -61,8 +62,17 @@ const ALLOWED = new Set([
   'WhatsApp',
   'Privacy',
   '·',
+  // v3 layout text and sample data: lib/book/sip-extras.mjs (one place to edit).
+  ...extraStrings(),
 ]);
-const ALLOWED_PATTERNS = [/^© \d{4} .+ ·$/, /^TODO: /];
+const ALLOWED_PATTERNS = [
+  /^© \d{4} .+ ·$/,
+  /^TODO: /,
+  // Numbers (stat counters, ticked count) and the booking card's day chips.
+  /^[\d.,+]+$/,
+  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/,
+  /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/,
+];
 
 const decode = (s) =>
   s
